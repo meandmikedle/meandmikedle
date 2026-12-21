@@ -612,20 +612,49 @@ const posOf=e=>{if(songDone())return Math.min(e/30,1);let p=0;for(let i=0;i<CLIP
 function plDraw(){const d=songDone();$('pl-seg').style.width=(d?100:(stepIdx()+1)/CLIP.length*100)+'%';$('pl-l').textContent=d?'30s':secs(clipLen());
   $('pl-t').innerHTML=d?'':CLIP.slice(0,-1).map((_,i)=>`<i style="left:${(i+1)/CLIP.length*100}%"></i>`).join('');
   const i=st.song.length;$('song-skip').textContent=i<MAXS-1?`Skip (+${secs(CLIP[Math.min(i+1,CLIP.length-1)]-CLIP[Math.min(i,CLIP.length-1)])})`:'Give up';}
-function plTick(){const e=pl.au.currentTime-pl.start;$('pl-f').style.width=Math.max(0,posOf(e)*100)+'%';if(e>=pl.len||pl.au.paused){plHalt();return}pl.raf=requestAnimationFrame(plTick)}
-function plHalt(){clearTimeout(pl.to);pl.au.pause();cancelAnimationFrame(pl.raf);$('pl-i').setAttribute('d','M7 4l13 8-13 8z');$('pl-f').style.width='0'}
-$('pl-b').addEventListener('click',async()=>{if(!pl.ok)return;if(!pl.au.paused){plHalt();return}
-  pl.len=clipLen();pl.start=offset();
-  if(Math.abs(pl.au.currentTime-pl.start)>0.01){const s=new Promise(r=>pl.au.addEventListener('seeked',r,{once:true}));pl.au.currentTime=pl.start;await Promise.race([s,new Promise(r=>setTimeout(r,1500))])}
-  try{await pl.au.play()}catch(e){$('pl-msg').textContent="The browser blocked playback. Tap play again.";return}
-  $('pl-i').setAttribute('d','M6 4h4v16H6zM14 4h4v16h-4z');pl.raf=requestAnimationFrame(plTick);
-  clearTimeout(pl.to);pl.to=setTimeout(()=>{if(!pl.au.paused)plHalt()},(pl.len+0.3)*1000)});
+// Playback: the preview is decoded once with Web Audio, and every press plays the exact same slice
+// (start, length) from a fresh source, so repeated presses never advance through the song.
+// If decoding isn't possible, it falls back to an <audio> element that is rewound before every play.
+const now_=()=>pl.buf?pl.ctx.currentTime-pl.t0:pl.au.currentTime-pl.start;
+function plTick(){if(!pl.playing)return;const e=now_();$('pl-f').style.width=Math.max(0,posOf(e)*100)+'%';if(e>=pl.len){plHalt();return}pl.raf=requestAnimationFrame(plTick)}
+function plHalt(){clearTimeout(pl.to);cancelAnimationFrame(pl.raf);pl.playing=false;
+  if(pl.node){try{pl.node.onended=null;pl.node.stop()}catch(e){}pl.node=null}
+  try{pl.au.pause()}catch(e){}
+  $('pl-i').setAttribute('d','M7 4l13 8-13 8z');$('pl-f').style.width='0'}
+async function rewind(t){const au=pl.au;
+  for(let k=0;k<3;k++){if(Math.abs(au.currentTime-t)<0.05)return true;
+    const s=new Promise(r=>au.addEventListener('seeked',r,{once:true}));au.currentTime=t;
+    await Promise.race([s,new Promise(r=>setTimeout(r,1200))]);
+    if(Math.abs(au.currentTime-t)<0.05)return true;
+    const src=au.src;au.src=src;await new Promise(r=>{au.addEventListener('loadedmetadata',r,{once:true});setTimeout(r,3000)})}
+  return Math.abs(au.currentTime-t)<0.05}
+$('pl-b').addEventListener('click',async()=>{if(!pl.ok||pl.busy)return;if(pl.playing){plHalt();return}
+  if(pl.nbuf){pl.buf=pl.nbuf;pl.ctx=pl.nctx;pl.nbuf=null}
+  pl.busy=true;pl.len=clipLen();pl.start=offset();
+  try{
+    if(pl.buf){if(pl.ctx.state!=='running')await pl.ctx.resume();
+      const n=pl.ctx.createBufferSource();n.buffer=pl.buf;n.connect(pl.ctx.destination);
+      const st0=Math.min(pl.start,Math.max(0,pl.buf.duration-pl.len));pl.start=st0;
+      n.onended=()=>{if(pl.node===n)plHalt()};n.start(0,st0,pl.len);pl.node=n;pl.t0=pl.ctx.currentTime;
+    }else{
+      if(!await rewind(pl.start)){$('pl-msg').textContent="The clip didn't rewind. Tap play again.";return}
+      await pl.au.play();
+      clearTimeout(pl.to);pl.to=setTimeout(()=>{if(pl.playing)plHalt()},(pl.len+0.3)*1000);
+    }
+    pl.playing=true;$('pl-msg').textContent='';
+    $('pl-i').setAttribute('d','M6 4h4v16H6zM14 4h4v16h-4z');pl.raf=requestAnimationFrame(plTick);
+  }catch(e){$('pl-msg').textContent="The browser blocked playback. Tap play again."}
+  finally{pl.busy=false}});
 $('song-skip').addEventListener('click',()=>{if(songDone())return;plHalt();st.song.push('skip');save();renderSong(true)});
+async function decode(url){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  const b=await(await fetch(url)).arrayBuffer();const ctx=new AC();
+  const buf=await new Promise((ok,no)=>{const p=ctx.decodeAudioData(b,ok,no);if(p&&p.then)p.then(ok,no)});
+  pl.nctx=ctx;pl.nbuf=buf;if(pl.off>buf.duration-16.2)pl.off=Math.max(0,Math.floor((buf.duration-16.2)*10)/10)}catch(e){}}
 (function load(){const id=DZ[SONG.t];$('pl-b').disabled=true;
   const fail=()=>{$('pl').hidden=true;$('pl-msg').textContent="The audio clip couldn't load here. It plays on the hosted version of ME AND MIKEDLE.";};
   if(!id){fail();return}
   $('pl-msg').textContent='Loading the clip…';
-  window.__mk=d=>{if(!d||!d.preview){fail();return}pl.au.addEventListener('loadedmetadata',()=>{const D=pl.au.duration;if(isFinite(D)&&pl.off>D-16.2)pl.off=Math.max(0,Math.floor((D-16.2)*10)/10)},{once:true});pl.au.src=d.preview;pl.ok=true;$('pl-b').disabled=false;$('pl-msg').textContent=''};
+  window.__mk=d=>{if(!d||!d.preview){fail();return}decode(d.preview);pl.au.addEventListener('loadedmetadata',()=>{const D=pl.au.duration;if(isFinite(D)&&pl.off>D-16.2)pl.off=Math.max(0,Math.floor((D-16.2)*10)/10)},{once:true});pl.au.src=d.preview;pl.ok=true;$('pl-b').disabled=false;$('pl-msg').textContent=''};
   const s=document.createElement('script');s.src=`https://api.deezer.com/track/${id}?output=jsonp&callback=__mk`;s.onerror=fail;document.body.appendChild(s);
   setTimeout(()=>{if(!pl.ok&&!$('pl').hidden)fail()},8000);
 })();
