@@ -46,8 +46,9 @@ nav button.fail small{color:var(--mute);font-weight:700;opacity:1}
 <header><div class="wrap">
   <div class="top"><h1>ME AND MIKEDLE</h1><div class="side"><div class="meta" id="meta"></div><div class="tg"><button class="hard" id="geo-tg" role="switch" aria-checked="true">Geometry <b id="geo-s">On</b></button><button class="hard" id="hard" role="switch" aria-checked="false">Hard mode <b id="hard-s">Off</b></button></div></div></div>
   <p class="lock" id="hard-n" hidden></p>
+  <div class="devbar" id="devbar" hidden><p>Developer mode: practice puzzles, unlimited. These don't count toward today's game.</p><div class="row"><button class="btn" id="dev-new">New puzzle</button><button class="btn ghost" id="dev-off">Back to today</button></div></div>
   <nav role="tablist" id="tabs">
-    <button role="tab" data-r="song" aria-selected="true">Song<small>Guess the hit</small></button>
+    <button role="tab" data-r="song" aria-selected="true">Mike Classic<small>Guess the hit</small></button>
     <button role="tab" data-r="geo" aria-selected="false">Geometry<small>Find the value</small></button>
     <button role="tab" data-r="game" aria-selected="false">Board game<small>Name the game</small></button>
   </nav>
@@ -103,7 +104,7 @@ h2{font:400 26px/1.1 Bungee,system-ui;margin:0 0 6px}
 
 <section class="panel" id="p-song" role="tabpanel">
   <h2>Name that song</h2>
-  <p class="sub" id="song-sub">Hit play to hear the start of the clip. Every miss or skip plays more of it: 1, 2, 4, 7, 11, 16, 22, then 30 seconds. Each guess is also compared with the answer on year, genre, where the artist is from, and artist. An emoji clue unlocks after 3 misses, and the artist after 6.</p>
+  <p class="sub" id="song-sub">Hit play to hear a sliver of the song, then guess it. Every miss or skip plays more of it: 0.1, 0.5, 1, 2, 4, 7, 11, then 16 seconds. The clip starts from a different spot in the song each day. After 3 misses you get one clue: the year, genre, and where the artist is from.</p>
   <div class="player" id="pl">
     <button class="play" id="pl-b" aria-label="Play clip"><svg viewBox="0 0 24 24" width="28" height="28"><path id="pl-i" d="M7 4l13 8-13 8z" fill="currentColor"/></svg></button>
     <div class="bar"><div class="seg" id="pl-seg"></div><div class="fill" id="pl-f"></div><div class="ticks" id="pl-t"></div></div>
@@ -114,7 +115,7 @@ h2{font:400 26px/1.1 Bungee,system-ui;margin:0 0 6px}
   <p class="count" id="song-c"></p>
   <div id="song-h"></div>
   <div class="grid" id="song-g"></div>
-  <div class="legend" id="song-lg"><span><i style="background:var(--grn)"></i>Match</span><span><i style="background:var(--yel)"></i>Within 3 years</span><span>↑ ↓ The answer is newer or older</span></div>
+  
   <div id="song-r"></div>
 </section>
 
@@ -177,7 +178,12 @@ h2{font:400 26px/1.1 Bungee,system-ui;margin:0 0 6px}
 .card{margin:14px 0;padding:14px 16px;background:var(--cell);border-radius:12px;font:600 16px/1.5 "DM Sans",system-ui;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
 .sheet .row .btn{flex:1 1 140px}
 #res-next{text-align:center}
-footer{color:var(--on);opacity:.8;font-size:13px;text-align:center;padding:10px 0 30px}
+footer{color:var(--on);font-size:13px;text-align:center;padding:10px 0 30px}
+footer .wrap{opacity:.8}
+.dev{margin-top:10px;border:1px solid rgba(255,255,255,.6);background:transparent;color:var(--on);border-radius:999px;padding:8px 14px;min-height:40px;font-size:13px}
+.devbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0 0;padding:10px 14px;border-radius:14px;background:#000;color:#fff}
+.devbar p{margin:0;font-weight:600}
+.devbar .btn{min-height:44px;padding:8px 16px}
 </style>
 <div class="share" id="share" hidden><p id="share-p">You've finished today's rounds.</p><button class="btn" id="res-open">See results</button></div>
 <div class="modal" id="res" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="res-h">
@@ -190,7 +196,7 @@ footer{color:var(--on);opacity:.8;font-size:13px;text-align:center;padding:10px 
 </div></div>
 
 </div></main>
-<footer><div class="wrap">A new ME AND MIKEDLE every day at midnight. Made for Mike.</div></footer>
+<footer><div class="wrap">A new ME AND MIKEDLE every day at midnight. Made for Mike.<br><button class="dev" id="dev-tg" role="switch" aria-checked="false">Developer mode: <b id="dev-s">Off</b></button></div></footer>
 
 <script>
 {
@@ -337,7 +343,13 @@ Faith|George Michael|1987|Pop|UK|🙏🎸
 Take My Breath Away|Berlin|1986|Synth-pop|USA|😮‍💨✈️
 Head over Heels|Tears for Fears|1985|New wave|UK|🙃❤️👠
 Wouldn't It Be Good|Nik Kershaw|1984|Synth-pop|UK|🤔👍
-Big in Japan|Alphaville|1984|Synth-pop|Germany|📏🇯🇵`.split('\n').map(l=>{const[t,a,y,g,c,e]=l.split('|');return{t,a,y:+y,g,c,e}});
+Big in Japan|Alphaville|1984|Synth-pop|Germany|📏🇯🇵
+Me and Michael|MGMT|2018|Indie|USA|🙋‍♂️🤝👨
+Facebook Story|Frank Ocean|2016|R&B/Soul|USA|📘📖💔
+Thinkin Bout You|Frank Ocean|2012|R&B/Soul|USA|🤔💭🫵
+Pink + White|Frank Ocean|2016|R&B/Soul|USA|🩷➕🤍
+Nights|Frank Ocean|2016|R&B/Soul|USA|🌙🌙
+Giorgio by Moroder|Daft Punk|2013|Electronic|France|🎹👴🕰️`.split('\n').map(l=>{const[t,a,y,g,c,e]=l.split('|');return{t,a,y:+y,g,c,e}});
 
 const GAMES=`Dominion|2008|Donald X. Vaccarino|2|4|Deck-building|Medieval|You start with a puny deck of copper and estates and buy your way into a kingdom, one card at a time. The game that started a whole genre.
 Stone Age|2008|Bernd Brunnhofer|2|4|Worker placement|Ancient|Send your tribe out to hunt, gather wood, and make tools, then roll dice to see how well they did.
@@ -502,20 +514,22 @@ Lost Cities|1999|Reiner Knizia|2|2|Card game|Exploration|A two-player card game 
 // ---------- day + rng ----------
 const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
 const EPOCH=new Date(2026,11,13);
-const day=Math.max(0,Math.round((today-EPOCH)/864e5));
-const num=day+1;
+let DEV=false,devDay=0;try{DEV=localStorage.getItem('mikedle-dev')==='1';devDay=+localStorage.getItem('mikedle-devday')||0}catch(e){}
+if(DEV&&!devDay){devDay=1000+Math.floor(Math.random()*90000);try{localStorage.setItem('mikedle-devday',devDay)}catch(e){}}
+const day=DEV?devDay:Math.max(0,Math.round((today-EPOCH)/864e5));
+const num=DEV?'P'+devDay:day+1;
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const order=(n,seed)=>{const a=[...Array(n).keys()],r=rng(seed);for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=(list,seed)=>{const cyc=Math.floor(day/list.length),o=order(list.length,seed+cyc*977);return list[o[day%list.length]]};
 const OWN=["Ark Nova", "Gloomhaven", "Terraforming Mars", "Spirit Island", "Gaia Project", "Slay the Spire: The Board Game", "7 Wonders", "Scythe", "Arkham Horror", "Wingspan", "Ticket to Ride", "Everdell", "Puerto Rico", "Agricola", "Pandemic", "Power Grid", "The Gang", "Werewords", "Bang!", "Azul", "Descent: Journeys in the Dark", "Betrayal at House on the Hill", "Vegas Showdown", "RoboRally", "Mystery of the Abbey", "Lords of Waterdeep", "Smash Up", "Trio", "Hanabi", "Hot Streak", "Camel Up", "Magical Athlete", "Wizard", "Dominion", "Coda", "Eldritch Horror", "Just One", "Codenames", "Planet Unknown", "Stone Age", "Roll Player Adventures", "Zombicide", "Hive", "Mythic Mischief", "TransAmerica", "Mage Knight", "Power Grid: The First Sparks", "El Grande", "Abracada...What?", "Aeon's End", "The Lord of the Rings: The Card Game", "Colt Express", "Mystic Vale", "Karuba", "The Castles of Burgundy", "Brass", "Dungeon Twister 2: Prison", "Thurn and Taxis", "Sagrada", "The Bloody Inn", "Vast: The Crystal Caverns", "Viticulture", "Ghost Stories", "Adrenaline", "Tyrants of the Underdark", "Scotland Yard", "Robinson Crusoe: Adventure on the Cursed Island", "Rococo", "Saint Petersburg", "Belfort", "Orléans", "Clank! Legacy: Acquisitions Incorporated", "The Big Book of Madness", "Cathedral", "Deception: Murder in Hong Kong", "Last Friday", "Mr. Jack", "Century: Spice Road", "Formula D", "Dead of Winter", "Castles of Mad King Ludwig", "Betrayal Legacy", "Horrified", "The Night Cage", "Mysterium", "Seasons", "Memoir '44", "Talisman", "Blood Rage", "Long Shot", "Flamme Rouge", "Downforce", "T.I.M.E Stories", "Kingsburg", "Colosseum", "Pirate's Cove", "Shadows over Camelot", "Small World", "Cleopatra and the Society of Architects", "Forgotten Waters", "Jaws", "King of Tokyo", "Ready Set Bet", "Turing Machine", "Krosmaster: Arena", "The Quacks of Quedlinburg", "Above and Below", "Summoner Wars", "The Magnificent", "New York 1901", "Blue Moon City", "The Isle of Cats", "Lords of Vegas", "Prophecy", "Lewis & Clark: The Expedition", "Village", "The Pillars of the Earth", "Entdecker", "Tiny Towns", "Battlestar Galactica", "The Adventurers: The Temple of Chac", "Sheriff of Nottingham", "Airlines Europe", "Letters from Whitechapel", "Lost Cities", "Clank!"];
-const DZ={"Love Is a Battlefield": 646326522, "Juke Box Hero": 977945, "Jessie's Girl": 454843722, "Rhythm of the Night": 75392184, "Tom Sawyer": 10303625, "Casanova": 6918266, "Send Me an Angel": 75766534, "Shout": 88845907, "Rock Me Amadeus": 958977102, "West End Girls": 462775272, "Forever Young": 698274, "Take On Me": 664107, "Sweet Dreams (Are Made of This)": 561836, "Everybody Wants to Rule the World": 88845911, "Dancing Queen": 884025, "Africa": 1079668, "Maneater": 569561, "Don't You (Forget About Me)": 5079647, "Roxanne": 2525877, "Easy Lover": 102241218, "Caribbean Queen (No More Love on the Run)": 13707572, "Time After Time": 72194073, "Bette Davis Eyes": 3153065, "The Look": 3092167, "Don't You Want Me": 3092940, "(I Just) Died in Your Arms": 3152709, "Karma Chameleon": 3152791, "Tainted Love": 4255662, "Enjoy the Silence": 68515055, "Heaven Is a Place on Earth": 24968371, "Tarzan Boy": 3389903, "Werewolves of London": 773638, "Lovely Day": 70016835, "I Want to Know What Love Is": 977948, "I Still Haven't Found What I'm Looking For": 925800, "Come On Eileen": 4255658, "True": 3130319, "Easy": 918115, "She Drives Me Crazy": 1178372072, "Don't Stop Believin'": 625643, "The Power of Love": 3116046, "Hold the Line": 1078779, "Heart of Glass": 3121608, "Escape (The Piña Colada Song)": 1760979217, "Like a Prayer": 664507, "You Make My Dreams": 546004, "Abracadabra": 404237102, "Under Pressure": 4091932171, "Call Me": 3121749, "Billie Jean": 4603408, "Beat It": 4763165, "Every Breath You Take": 2525864, "Girls Just Want to Have Fun": 72194071, "Livin' on a Prayer": 538660022, "Here Comes the Rain Again": 1022289, "Rio": 4127462, "Hungry Like the Wolf": 3130433, "Need You Tonight": 428612492, "Down Under": 1030221, "Total Eclipse of the Heart": 911445762, "Careless Whisper": 14525086, "Wake Me Up Before You Go-Go": 15194531, "Let's Dance": 565656032, "In the Air Tonight": 134036212, "Sledgehammer": 538707842, "Walking on Sunshine": 3166724, "Eye of the Tiger": 576431, "September": 487484142, "Sweet Child o' Mine": 518458172, "Owner of a Lonely Heart": 3613215, "Footloose": 134012978, "Danger Zone": 7675051, "When Doves Cry": 2806039672, "Kiss": 664178, "Ghostbusters": 969252, "Material Girl": 723861, "Blue Monday": 706051, "Just Like Heaven": 14618872, "Video Killed the Radio Star": 4255660, "Mr. Blue Sky": 112662184, "Rosanna": 1079628, "Kids in America": 2891799832, "99 Luftballons": 3786206112, "Der Kommissar": 759427242, "The Safety Dance": 3244965261, "Smooth Operator": 10686127, "I Wanna Dance with Somebody": 75981528, "Never Gonna Give You Up": 3786363472, "You Spin Me Round (Like a Record)": 1248696682, "Gloria": 675801, "Uptown Girl": 1025659, "Ride Like the Wind": 3727364432, "What a Fool Believes": 4688887, "Electric Avenue": 2542092631, "Mad World": 1090633, "Hotel California": 426703682, "Relax": 479307582, "Just Can't Get Enough": 68513610, "Separate Ways (Worlds Apart)": 625904, "Jump": 97098410, "Ain't Nobody": 776220, "I Ran (So Far Away)": 3867266271, "Our House": 130399608, "Rich Girl": 569548, "Kiss on My List": 545936, "Private Eyes": 13165885, "I Can't Go for That (No Can Do)": 569559, "Out of Touch": 2344630295, "Sara Smile": 2311289, "She's Gone": 4288127, "ABC": 920082, "I Want You Back": 4188287, "I'll Be There": 4188290, "The Love You Save": 920084, "Dancing Machine": 4188301, "Rock with You": 15586286, "Don't Stop 'Til You Get Enough": 15586296, "One More Time": 3135553, "Get Lucky": 66609426, "Around the World": 3129775, "Harder, Better, Faster, Stronger": 3135556, "Digital Love": 3135555, "Instant Crush": 67238732, "Lose Yourself to Dance": 67238733, "Superstition": 596034702, "Sir Duke": 538709322, "Le Freak": 72060062, "Stayin' Alive": 139138743, "I Will Survive": 975366, "Go Your Own Way": 63480990, "Dreams": 63480987, "More Than a Feeling": 84340025, "Bohemian Rhapsody": 4091937401, "Another One Bites the Dust": 4092324041, "Purple Rain": 374283061, "Born in the U.S.A.": 15586213, "Dancing in the Dark": 15586246, "Thriller": 555639, "Faith": 8146779, "Take My Breath Away": 7675055, "Head over Heels": 424565892, "Wouldn't It Be Good": 1174769, "Big in Japan": 698260};
+const DZ={"Love Is a Battlefield": 646326522, "Juke Box Hero": 977945, "Jessie's Girl": 454843722, "Rhythm of the Night": 75392184, "Tom Sawyer": 10303625, "Casanova": 6918266, "Send Me an Angel": 75766534, "Shout": 88845907, "Rock Me Amadeus": 958977102, "West End Girls": 462775272, "Forever Young": 698274, "Take On Me": 664107, "Sweet Dreams (Are Made of This)": 561836, "Everybody Wants to Rule the World": 88845911, "Dancing Queen": 884025, "Africa": 1079668, "Maneater": 569561, "Don't You (Forget About Me)": 5079647, "Roxanne": 2525877, "Easy Lover": 102241218, "Caribbean Queen (No More Love on the Run)": 13707572, "Time After Time": 72194073, "Bette Davis Eyes": 3153065, "The Look": 3092167, "Don't You Want Me": 3092940, "(I Just) Died in Your Arms": 3152709, "Karma Chameleon": 3152791, "Tainted Love": 4255662, "Enjoy the Silence": 68515055, "Heaven Is a Place on Earth": 24968371, "Tarzan Boy": 3389903, "Werewolves of London": 773638, "Lovely Day": 70016835, "I Want to Know What Love Is": 977948, "I Still Haven't Found What I'm Looking For": 925800, "Come On Eileen": 4255658, "True": 3130319, "Easy": 918115, "She Drives Me Crazy": 1178372072, "Don't Stop Believin'": 625643, "The Power of Love": 3116046, "Hold the Line": 1078779, "Heart of Glass": 3121608, "Escape (The Piña Colada Song)": 1760979217, "Like a Prayer": 664507, "You Make My Dreams": 546004, "Abracadabra": 404237102, "Under Pressure": 4091932171, "Call Me": 3121749, "Billie Jean": 4603408, "Beat It": 4763165, "Every Breath You Take": 2525864, "Girls Just Want to Have Fun": 72194071, "Livin' on a Prayer": 538660022, "Here Comes the Rain Again": 1022289, "Rio": 4127462, "Hungry Like the Wolf": 3130433, "Need You Tonight": 428612492, "Down Under": 1030221, "Total Eclipse of the Heart": 911445762, "Careless Whisper": 14525086, "Wake Me Up Before You Go-Go": 15194531, "Let's Dance": 565656032, "In the Air Tonight": 134036212, "Sledgehammer": 538707842, "Walking on Sunshine": 3166724, "Eye of the Tiger": 576431, "September": 487484142, "Sweet Child o' Mine": 518458172, "Owner of a Lonely Heart": 3613215, "Footloose": 134012978, "Danger Zone": 7675051, "When Doves Cry": 2806039672, "Kiss": 664178, "Ghostbusters": 969252, "Material Girl": 723861, "Blue Monday": 706051, "Just Like Heaven": 14618872, "Video Killed the Radio Star": 4255660, "Mr. Blue Sky": 112662184, "Rosanna": 1079628, "Kids in America": 2891799832, "99 Luftballons": 3786206112, "Der Kommissar": 759427242, "The Safety Dance": 3244965261, "Smooth Operator": 10686127, "I Wanna Dance with Somebody": 75981528, "Never Gonna Give You Up": 3786363472, "You Spin Me Round (Like a Record)": 1248696682, "Gloria": 675801, "Uptown Girl": 1025659, "Ride Like the Wind": 3727364432, "What a Fool Believes": 4688887, "Electric Avenue": 2542092631, "Mad World": 1090633, "Hotel California": 426703682, "Relax": 479307582, "Just Can't Get Enough": 68513610, "Separate Ways (Worlds Apart)": 625904, "Jump": 97098410, "Ain't Nobody": 776220, "I Ran (So Far Away)": 3867266271, "Our House": 130399608, "Rich Girl": 569548, "Kiss on My List": 545936, "Private Eyes": 13165885, "I Can't Go for That (No Can Do)": 569559, "Out of Touch": 2344630295, "Sara Smile": 2311289, "She's Gone": 4288127, "ABC": 920082, "I Want You Back": 4188287, "I'll Be There": 4188290, "The Love You Save": 920084, "Dancing Machine": 4188301, "Rock with You": 15586286, "Don't Stop 'Til You Get Enough": 15586296, "One More Time": 3135553, "Get Lucky": 66609426, "Around the World": 3129775, "Harder, Better, Faster, Stronger": 3135556, "Digital Love": 3135555, "Instant Crush": 67238732, "Lose Yourself to Dance": 67238733, "Superstition": 596034702, "Sir Duke": 538709322, "Le Freak": 72060062, "Stayin' Alive": 139138743, "I Will Survive": 975366, "Go Your Own Way": 63480990, "Dreams": 63480987, "More Than a Feeling": 84340025, "Bohemian Rhapsody": 4091937401, "Another One Bites the Dust": 4092324041, "Purple Rain": 374283061, "Born in the U.S.A.": 15586213, "Dancing in the Dark": 15586246, "Thriller": 555639, "Faith": 8146779, "Take My Breath Away": 7675055, "Head over Heels": 424565892, "Wouldn't It Be Good": 1174769, "Big in Japan": 698260, "Me and Michael": 457602442, "Facebook Story": 717273952, "Thinkin Bout You": 97328562, "Pink + White": 717273862, "Nights": 717273922, "Giorgio by Moroder": 67238730};
 const SONG=pick(SONGS,1984),GAME=pick(GAMES.filter(g=>OWN.includes(g.n)),2008);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
-$('meta').textContent=`No. ${num} · ${today.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}`;
+$('meta').textContent=DEV?`Practice puzzle ${num}`:`No. ${num} · ${today.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}`;
 
 // ---------- state ----------
-const KEY='mikedle-'+day;
+const KEY=(DEV?'mikedle-dev-':'mikedle-')+day;
 let st={song:[],geo:[],game:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st=Object.assign(st,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
@@ -524,8 +538,8 @@ let geoOn=true;try{geoOn=localStorage.getItem('mikedle-geo')!=='0'}catch(e){}
 const ROUNDS=()=>geoOn?['song','geo','game']:['song','game'];
 const started=()=>st.song.length+st.geo.length+st.game.length>0;
 const SUB={
- song:["Hit play to hear the start of the clip. Every miss or skip plays more of it: 1, 2, 4, 7, 11, 16, 22, then 30 seconds. Each guess is also compared with the answer on year, genre, where the artist is from, and artist. An emoji clue unlocks after 3 misses, and the artist after 6.",
-  "Hard mode: just the clip. Every miss or skip plays more of it: 1, 2, 4, 7, 11, 16, 22, then 30 seconds. Wrong guesses don't tell you anything, and there are no emoji or artist clues."],
+ song:["Hit play to hear a sliver of the song, then guess it. Every miss or skip plays more of it: 0.1, 0.5, 1, 2, 4, 7, 11, then 16 seconds. The clip starts from a different spot in the song each day. After 3 misses you get one clue: the year, genre, and where the artist is from.",
+  "Hard mode: just the clip, with no clue. Every miss or skip plays more of it: 0.1, 0.5, 1, 2, 4, 7, 11, then 16 seconds, starting from a different spot each day."],
  geo:["One multi-step problem a day. You get 5 tries, and each miss tells you whether you're too high or too low. A hint on how to solve it unlocks after 2 misses.",
   "Hard mode: one multi-step problem, 5 tries, and a miss only tells you it's wrong. No too high or too low, and no hint."],
  game:["A game from Mike's own shelf. You get 8 guesses, each compared with the answer on year, designer, player count, main mechanic, and theme. A description unlocks after 4 misses.",
@@ -535,9 +549,9 @@ function hardUI(){const on=st.hard,lk=started();
   tabs.forEach(b=>{if(b.dataset.r==='geo')b.hidden=!geoOn});$('tabs').classList.toggle('two',!geoOn);
   if(!geoOn&&!$('p-geo').hidden)show('song');
   $('hard').setAttribute('aria-checked',on);$('hard-s').textContent=on?'On':'Off';$('hard').disabled=lk;
-  $('hard-n').hidden=!lk;$('hard-n').textContent=`${on?'Hard':'Normal'} mode is locked in for today. You can switch tomorrow.`;
+  $('hard-n').hidden=!lk;$('hard-n').textContent=`${on?'Hard':'Normal'} mode is locked in for ${DEV?'this puzzle':'today. You can switch tomorrow'}.`;
   for(const k of ['song','geo','game'])$(k+'-sub').textContent=SUB[k][on?1:0];
-  $('song-lg').hidden=on;document.querySelectorAll('#game-lg span:not(:first-child)').forEach(s=>s.hidden=on)}
+  document.querySelectorAll('#game-lg span:not(:first-child)').forEach(s=>s.hidden=on)}
 
 // ---------- tabs ----------
 const tabs=[...document.querySelectorAll('#tabs button')];
@@ -565,17 +579,15 @@ const yr=(g,a)=>g===a?['ok',g]:[Math.abs(g-a)<=3?'y':'',g+(a>g?' ↑':' ↓')];
 // ---------- song round ----------
 const MAXS=8;
 function songDone(){const g=st.song;return g.includes(SONG.t+'|'+SONG.a)?'win':g.length>=MAXS?'lose':''}
-const CLIP=[1,2,4,7,11,16,22,30];
+const CLIP=[0.1,0.5,1,2,4,7,11,16];
+const secs=v=>(Math.round(v*10)/10)+'s';
 function renderSong(anim){
   const g=st.song.map(k=>k==='skip'?{skip:1}:SONGS.find(s=>s.t+'|'+s.a===k)).filter(Boolean);
-  if(st.hard){const r=g.map((s,i)=>`<li class="${anim&&i===g.length-1?'flip':''}"><b>${s.skip?'Skipped':esc(s.t)}</b><span>${s.skip?'':s===SONG?'Correct!':'Not it'}</span></li>`).join('');$('song-g').innerHTML=r?`<ul class="tries">${r}</ul>`:''}
-  const rows=st.hard?'':g.map((s,i)=>{if(s.skip)return`<div class="g"><div>Skipped</div><div></div><div></div><div></div><div></div></div>`;const y=yr(s.y,SONG.y);const c=(ok,v)=>`<div class="${ok?'ok':''}">${esc(v)}</div>`;
-    return`<div class="g${anim&&i===g.length-1?' flip':''}"><div class="${s===SONG?'ok':''}">${esc(s.t)}</div><div class="${y[0]}">${esc(y[1])}</div>${c(s.g===SONG.g,s.g)}${c(s.c===SONG.c,s.c)}${c(s.a===SONG.a,s.a)}</div>`}).join('');
-  if(!st.hard)$('song-g').innerHTML=g.length?`<div class="g head"><div>Song</div><div>Year</div><div>Genre</div><div>From</div><div>Artist</div></div>`+rows:'';
+  const r=g.map((s,i)=>`<li class="${anim&&i===g.length-1?'flip':''}"><b>${s.skip?'Skipped':esc(s.t)}</b><span>${s.skip?'':s===SONG?'Correct!':'Not it'}</span></li>`).join('');
+  $('song-g').innerHTML=r?`<ul class="tries">${r}</ul>`:'';
   const d=songDone(),miss=g.length-(d==='win'?1:0);
   let h='';
-  if((!st.hard&&miss>=3)||d)h+=`<div class="hint"><b>Emoji clue</b><span class="emoji">${SONG.e}</span></div>`;
-  if(!st.hard&&(miss>=6||d))h+=`<div class="hint"><b>Artist</b>${esc(SONG.a)}</div>`;
+  if((!st.hard&&miss>=3)||d)h+=`<div class="hint"><b>Clue</b>Released in ${SONG.y} · ${esc(SONG.g)} · by an artist from ${SONG.c==='USA'||SONG.c==='UK'?'the '+SONG.c:esc(SONG.c)}</div>`;
   $('song-h').innerHTML=h;
   $('song-c').textContent=d?'':`Guess ${g.length+1} of ${MAXS}`;
   $('song-in').hidden=!!d;
@@ -591,21 +603,29 @@ $('song-go').addEventListener('click',songGo);
 // ---------- audio player ----------
 const pl={ok:false,au:new Audio(),stop:0,raf:0};
 pl.au.preload='auto';
-const clipLen=()=>songDone()?30:CLIP[Math.min(st.song.length,CLIP.length-1)];
-function plDraw(){const L=clipLen();$('pl-seg').style.width=(L/30*100)+'%';$('pl-l').textContent=L+'s';
-  $('pl-t').innerHTML=CLIP.slice(0,-1).map(s=>`<i style="left:${s/30*100}%"></i>`).join('');
-  $('song-skip').textContent=st.song.length<MAXS-1?`Skip (+${CLIP[Math.min(st.song.length+1,CLIP.length-1)]-CLIP[st.song.length]}s)`:'Give up';}
-function plTick(){const t=pl.au.currentTime;$('pl-f').style.width=Math.min(t/30*100,100)+'%';if(t>=pl.stop||pl.au.paused){plHalt();return}pl.raf=requestAnimationFrame(plTick)}
-function plHalt(){pl.au.pause();cancelAnimationFrame(pl.raf);$('pl-i').setAttribute('d','M7 4l13 8-13 8z');$('pl-f').style.width='0'}
+const stepIdx=()=>Math.min(st.song.length,CLIP.length-1);
+const clipLen=()=>songDone()?30:CLIP[stepIdx()];
+// the clip starts at a daily random spot inside the 30-second preview, so it isn't always the hook
+const orng=rng(day*4099+17);pl.off=Math.floor(orng()*141)/10;
+const offset=()=>songDone()?0:pl.off;
+const posOf=e=>{if(songDone())return Math.min(e/30,1);let p=0;for(let i=0;i<CLIP.length;i++){const a=i?CLIP[i-1]:0,b=CLIP[i];if(e<b)return(i+(e-a)/(b-a))/CLIP.length;p=(i+1)/CLIP.length}return p};
+function plDraw(){const d=songDone();$('pl-seg').style.width=(d?100:(stepIdx()+1)/CLIP.length*100)+'%';$('pl-l').textContent=d?'30s':secs(clipLen());
+  $('pl-t').innerHTML=d?'':CLIP.slice(0,-1).map((_,i)=>`<i style="left:${(i+1)/CLIP.length*100}%"></i>`).join('');
+  const i=st.song.length;$('song-skip').textContent=i<MAXS-1?`Skip (+${secs(CLIP[Math.min(i+1,CLIP.length-1)]-CLIP[Math.min(i,CLIP.length-1)])})`:'Give up';}
+function plTick(){const e=pl.au.currentTime-pl.start;$('pl-f').style.width=Math.max(0,posOf(e)*100)+'%';if(e>=pl.len||pl.au.paused){plHalt();return}pl.raf=requestAnimationFrame(plTick)}
+function plHalt(){clearTimeout(pl.to);pl.au.pause();cancelAnimationFrame(pl.raf);$('pl-i').setAttribute('d','M7 4l13 8-13 8z');$('pl-f').style.width='0'}
 $('pl-b').addEventListener('click',async()=>{if(!pl.ok)return;if(!pl.au.paused){plHalt();return}
-  pl.stop=clipLen();pl.au.currentTime=0;try{await pl.au.play()}catch(e){$('pl-msg').textContent="The browser blocked playback. Tap play again.";return}
-  $('pl-i').setAttribute('d','M6 4h4v16H6zM14 4h4v16h-4z');pl.raf=requestAnimationFrame(plTick)});
+  pl.len=clipLen();pl.start=offset();
+  if(Math.abs(pl.au.currentTime-pl.start)>0.01){const s=new Promise(r=>pl.au.addEventListener('seeked',r,{once:true}));pl.au.currentTime=pl.start;await Promise.race([s,new Promise(r=>setTimeout(r,1500))])}
+  try{await pl.au.play()}catch(e){$('pl-msg').textContent="The browser blocked playback. Tap play again.";return}
+  $('pl-i').setAttribute('d','M6 4h4v16H6zM14 4h4v16h-4z');pl.raf=requestAnimationFrame(plTick);
+  clearTimeout(pl.to);pl.to=setTimeout(()=>{if(!pl.au.paused)plHalt()},(pl.len+0.3)*1000)});
 $('song-skip').addEventListener('click',()=>{if(songDone())return;plHalt();st.song.push('skip');save();renderSong(true)});
 (function load(){const id=DZ[SONG.t];$('pl-b').disabled=true;
-  const fail=()=>{$('pl').hidden=true;$('pl-msg').textContent="The audio clip couldn't load here, so this round uses clues only. It plays on the hosted version of ME AND MIKEDLE.";};
+  const fail=()=>{$('pl').hidden=true;$('pl-msg').textContent="The audio clip couldn't load here. It plays on the hosted version of ME AND MIKEDLE.";};
   if(!id){fail();return}
   $('pl-msg').textContent='Loading the clip…';
-  window.__mk=d=>{if(!d||!d.preview){fail();return}pl.au.src=d.preview;pl.ok=true;$('pl-b').disabled=false;$('pl-msg').textContent=''};
+  window.__mk=d=>{if(!d||!d.preview){fail();return}pl.au.addEventListener('loadedmetadata',()=>{const D=pl.au.duration;if(isFinite(D)&&pl.off>D-16.2)pl.off=Math.max(0,Math.floor((D-16.2)*10)/10)},{once:true});pl.au.src=d.preview;pl.ok=true;$('pl-b').disabled=false;$('pl-msg').textContent=''};
   const s=document.createElement('script');s.src=`https://api.deezer.com/track/${id}?output=jsonp&callback=__mk`;s.onerror=fail;document.body.appendChild(s);
   setTimeout(()=>{if(!pl.ok&&!$('pl').hidden)fail()},8000);
 })();
@@ -721,21 +741,21 @@ function shareText(){
   const bar=k=>(st[k]).map((g,i)=>i===n[k]-1&&r[k]==='win'?'🟩':g==='skip'?'⬛':'🟥').join('');
   const u=site();
   const ic={song:'🎵',geo:'📐',game:'🎲'};
-  return `ME AND MIKEDLE No. ${num}${st.hard?' (Hard mode)':''}\n`+ROUNDS().map(k=>`${ic[k]} ${sq(k)} ${bar(k)}`).join('\n')+(u?'\n'+u:'');
+  return `ME AND MIKEDLE ${DEV?'practice '+num:'No. '+num}${st.hard?' (Hard mode)':''}\n`+ROUNDS().map(k=>`${ic[k]} ${sq(k)} ${bar(k)}`).join('\n')+(u?'\n'+u:'');
 }
 let tick=0;
 function openRes(){
   const r={song:songDone(),geo:geoDone(),game:gameDone()},n={song:st.song.length,geo:st.geo.length,game:st.game.length},mx={song:MAXS,geo:MAXG,game:MAXB};
   const R=ROUNDS(),tot=R.length,wins=R.filter(k=>r[k]==='win').length;
   $('res-h').textContent=wins===tot?'Clean sweep!':wins===0?'Tough day':tot===3&&wins===2?'Nice work!':`One for ${tot===3?'three':'two'}`;
-  $('res-sub').textContent=`ME AND MIKEDLE No. ${num}${st.hard?' · Hard mode':''} · ${today.toLocaleDateString(undefined,{month:'long',day:'numeric'})}`;
+  $('res-sub').textContent=`ME AND MIKEDLE ${DEV?'practice '+num:'No. '+num}${st.hard?' · Hard mode':''} · ${today.toLocaleDateString(undefined,{month:'long',day:'numeric'})}`;
   const row=(k,label,ans)=>`<div class="rr"><b>${label}</b><span class="v ${r[k]==='win'?'w':'l'}">${r[k]==='win'?n[k]+'/'+mx[k]:'X'}</span><span>${ans}</span></div>`;
-  $('res-rows').innerHTML=row('song','Song',`<strong>${esc(SONG.t)}</strong> by ${esc(SONG.a)}`)+(geoOn?row('geo','Geometry · '+esc(G.t),`Answer: <strong>${esc(fmt(G.a))}</strong>`):'')+row('game','Board game',`<strong>${esc(GAME.n)}</strong> (${GAME.y})`);
+  $('res-rows').innerHTML=row('song','Mike Classic',`<strong>${esc(SONG.t)}</strong> by ${esc(SONG.a)}`)+(geoOn?row('geo','Geometry · '+esc(G.t),`Answer: <strong>${esc(fmt(G.a))}</strong>`):'')+row('game','Board game',`<strong>${esc(GAME.n)}</strong> (${GAME.y})`);
   $('res-t').textContent=shareText();
   $('res-share').hidden=!navigator.share;
   $('res').hidden=false;$('res-x').focus();
   const cd=()=>{const t=new Date(),m=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1)-t;const hh=Math.floor(m/36e5),mm=Math.floor(m/6e4)%60,ss=Math.floor(m/1e3)%60;$('res-next').textContent=`Next ME AND MIKEDLE in ${hh}h ${String(mm).padStart(2,'0')}m ${String(ss).padStart(2,'0')}s`};
-  cd();clearInterval(tick);tick=setInterval(cd,1000);
+  if(DEV){$('res-next').textContent='Practice puzzle. Hit New puzzle for another.'}else{cd();clearInterval(tick);tick=setInterval(cd,1000)}
 }
 const closeRes=()=>{$('res').hidden=true;clearInterval(tick)};
 $('res-x').addEventListener('click',closeRes);
@@ -748,6 +768,11 @@ $('res-copy').addEventListener('click',async()=>{const b=$('res-copy');
   setTimeout(()=>b.textContent='Copy results',2500)});
 $('res-share').addEventListener('click',async()=>{try{await navigator.share({text:shareText()})}catch(e){}});
 
+const devSet=on=>{try{if(on){localStorage.setItem('mikedle-dev','1')}else{localStorage.removeItem('mikedle-dev')}localStorage.removeItem('mikedle-devday');for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('mikedle-dev-'))localStorage.removeItem(k)}}catch(e){}location.reload()};
+$('dev-tg').setAttribute('aria-checked',DEV);$('dev-s').textContent=DEV?'On':'Off';$('devbar').hidden=!DEV;
+$('dev-tg').addEventListener('click',()=>devSet(!DEV));
+$('dev-off').addEventListener('click',()=>devSet(false));
+$('dev-new').addEventListener('click',()=>{try{localStorage.setItem('mikedle-devday',1000+Math.floor(Math.random()*90000));for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('mikedle-dev-'))localStorage.removeItem(k)}}catch(e){}location.reload()});
 $('geo-tg').addEventListener('click',()=>{geoOn=!geoOn;try{localStorage.setItem('mikedle-geo',geoOn?'1':'0')}catch(e){}status()});
 $('hard').addEventListener('click',()=>{if(started())return;st.hard=!st.hard;try{localStorage.setItem('mikedle-hard',st.hard?'1':'0')}catch(e){}renderSong();renderGeo();renderGame()});
 renderSong();renderGeo();renderGame();
