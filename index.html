@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ME AND MIKEDLE</title>
+<meta name="claude:search" content="A daily three-round puzzle game in the style of Wordle, with an optional hard mode that turns off clues. Each day players guess a classic late-70s and 80s hit song, solve a geometry problem, and guess a hobby board game from comparison clues like year, designer and mechanic. Georgia red, black and white game-box look with a shareable emoji score.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ba0c2f,#0b0b0b);--card:light-dark(#fff,#1b1b1b);--ink:light-dark(#111,#f3f3f3);--mute:light-dark(#5d6061,#a9acad);--cell:light-dark(#efefef,#2a2a2a);--line:light-dark(#d7d8d8,#3b3b3b);--uga:#ba0c2f;--tint:light-dark(#f7d5dc,#5c1222);--yel:#f2b632;--grn:#23a067;--red:#ba0c2f;--on:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{color:var(--on);padding:28px 0 8px}
+header .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.side{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;width:100%}
+.tg{display:flex;gap:8px;flex-wrap:wrap}
+nav.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hard{border:2px solid #fff;background:transparent;color:#fff;border-radius:999px;padding:8px 16px;min-height:44px;font-weight:600}
+.hard b{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.2)}
+.hard[aria-checked=true]{background:#000;border-color:#000}.hard[aria-checked=true] b{background:#fff;color:#000}
+.hard:disabled{cursor:default;opacity:.85}
+.lock{margin:10px 0 0;font-size:14px;opacity:.9}
+
+h1{font:400 clamp(32px,7vw,56px)/1 Bungee,system-ui;margin:0;color:#fff;letter-spacing:.01em;text-shadow:4px 4px 0 #000}
+.meta{font-weight:600;opacity:.9}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:20px 0 0}
+nav button{border:0;border-radius:14px 14px 0 0;padding:12px 8px;background:rgba(255,255,255,.14);color:var(--on);font-weight:700;min-height:56px;display:flex;flex-direction:column;align-items:center;line-height:1.2}
+nav button small{font-weight:400;opacity:.85;font-size:13px}
+nav button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:inset 0 4px 0 var(--uga)}
+nav button.done small{color:var(--grn);font-weight:700;opacity:1}
+nav button.fail small{color:var(--mute);font-weight:700;opacity:1}
+</style>
+<header><div class="wrap">
+  <div class="top"><h1>ME AND MIKEDLE</h1><div class="side"><div class="meta" id="meta"></div><div class="tg"><button class="hard" id="geo-tg" role="switch" aria-checked="true">Geometry <b id="geo-s">On</b></button><button class="hard" id="hard" role="switch" aria-checked="false">Hard mode <b id="hard-s">Off</b></button></div></div></div>
+  <p class="lock" id="hard-n" hidden></p>
+  <nav role="tablist" id="tabs">
+    <button role="tab" data-r="song" aria-selected="true">Song<small>Guess the hit</small></button>
+    <button role="tab" data-r="geo" aria-selected="false">Geometry<small>Find the value</small></button>
+    <button role="tab" data-r="game" aria-selected="false">Board game<small>Name the game</small></button>
+  </nav>
+</div></header>
+
+<style>
+main .wrap{padding-bottom:40px}
+.panel{background:var(--card);border-radius:0 0 18px 18px;padding:22px clamp(16px,4vw,30px) 26px;box-shadow:0 10px 0 #000}
+.panel[hidden]{display:none}
+h2{font:400 26px/1.1 Bungee,system-ui;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 18px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.field{position:relative;flex:1 1 260px}
+.field input{width:100%;font-size:16px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--cell);color:var(--ink);min-height:48px}
+.btn{border:0;border-radius:12px;background:var(--uga);color:#fff;font-weight:700;padding:12px 20px;min-height:48px;box-shadow:0 4px 0 #000}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+.btn.ghost{background:var(--cell);color:var(--ink);box-shadow:none}
+.sugg{position:absolute;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:var(--card);border:2px solid var(--line);border-radius:12px;z-index:5;max-height:260px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.sugg li{padding:9px 10px;border-radius:8px;cursor:pointer}
+.sugg li[aria-selected=true],.sugg li:hover{background:var(--cell)}
+.sugg small{color:var(--mute)}
+.count{color:var(--mute);font-size:14px;margin:10px 0 0}
+.player{display:flex;align-items:center;gap:14px;background:var(--cell);border-radius:16px;padding:12px 14px;margin:0 0 6px}
+.play{flex:none;width:56px;height:56px;border-radius:50%;border:0;background:var(--uga);color:#fff;display:grid;place-items:center;box-shadow:0 3px 0 #000}
+.play:disabled{opacity:.4}
+.bar{position:relative;flex:1;height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.seg,.fill{position:absolute;inset:0 auto 0 0;width:0}
+.seg{background:var(--tint)}.fill{background:var(--uga)}
+.ticks{position:absolute;inset:0}.ticks i{position:absolute;top:0;bottom:0;width:2px;background:var(--card)}
+.len{font-weight:700;min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+
+.hint{background:var(--cell);border-left:6px solid var(--uga);border-radius:10px;padding:10px 14px;margin:14px 0 0}
+.hint b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.emoji{font-size:30px;letter-spacing:.1em}
+.grid{margin-top:16px;display:grid;gap:6px}
+.g{display:grid;gap:6px;grid-template-columns:minmax(0,2.2fr) repeat(4,minmax(0,1fr))}
+.g>div{border-radius:10px;padding:8px 6px;background:var(--cell);text-align:center;font-size:14px;line-height:1.25;display:flex;align-items:center;justify-content:center;min-height:52px;overflow-wrap:anywhere}
+.g>div:first-child{text-align:left;justify-content:flex-start;font-weight:700}
+.g.head>div{background:none;min-height:0;padding:0 4px;font-size:13px;color:var(--mute);font-weight:600}
+.g .y{background:var(--yel);color:#111}.g .ok{background:var(--grn);color:#fff}
+.g .ok:first-child{background:var(--grn)}
+.flip{animation:pop .35s ease both}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:560px){.g{grid-template-columns:repeat(4,minmax(0,1fr))}.g>div:first-child{grid-column:1/-1;min-height:0}.g.head>div:first-child{display:none}}
+.result{margin-top:18px;border-radius:14px;padding:16px 18px;background:var(--grn);color:#fff}
+.result.lose{background:#333}
+.result h3{margin:0 0 4px;font:400 20px/1.2 Bungee,system-ui}
+.result a{color:#fff;font-weight:700}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:12px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+</style>
+<main><div class="wrap">
+
+<section class="panel" id="p-song" role="tabpanel">
+  <h2>Name that song</h2>
+  <p class="sub" id="song-sub">Hit play to hear the start of the clip. Every miss or skip plays more of it: 1, 2, 4, 7, 11, 16, 22, then 30 seconds. Each guess is also compared with the answer on year, genre, where the artist is from, and artist. An emoji clue unlocks after 3 misses, and the artist after 6.</p>
+  <div class="player" id="pl">
+    <button class="play" id="pl-b" aria-label="Play clip"><svg viewBox="0 0 24 24" width="28" height="28"><path id="pl-i" d="M7 4l13 8-13 8z" fill="currentColor"/></svg></button>
+    <div class="bar"><div class="seg" id="pl-seg"></div><div class="fill" id="pl-f"></div><div class="ticks" id="pl-t"></div></div>
+    <span class="len" id="pl-l"></span>
+  </div>
+  <p class="count" id="pl-msg"></p>
+  <div class="row" id="song-in"><div class="field"><input id="song-q" placeholder="Type a song or artist…" autocomplete="off" aria-label="Song guess"><ul class="sugg" id="song-s" hidden></ul></div><button class="btn" id="song-go">Guess</button><button class="btn ghost" id="song-skip">Skip</button></div>
+  <p class="count" id="song-c"></p>
+  <div id="song-h"></div>
+  <div class="grid" id="song-g"></div>
+  <div class="legend" id="song-lg"><span><i style="background:var(--grn)"></i>Match</span><span><i style="background:var(--yel)"></i>Within 3 years</span><span>↑ ↓ The answer is newer or older</span></div>
+  <div id="song-r"></div>
+</section>
+
+<style>
+.geo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:640px){.geo{grid-template-columns:1fr}}
+.fig{background:var(--cell);border-radius:14px;padding:10px}
+.fig svg{width:100%;height:auto;display:block}
+.fig svg .s{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.fig svg .f{fill:var(--tint);stroke:var(--ink);stroke-width:2.5}
+.fig svg .d{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4;fill:none}
+.fig svg text{fill:var(--ink);font:700 15px "DM Sans",system-ui}
+.fig svg .x{fill:var(--uga)}
+.fig .nts{font-size:13px;color:var(--mute);text-align:center;margin:6px 0 0}
+.prob{font-size:18px;line-height:1.5;margin:0 0 14px}
+.tag{display:inline-block;background:var(--uga);color:#fff;border-radius:999px;padding:3px 12px;font-weight:700;font-size:13px;margin-bottom:10px}
+.tries{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px}
+.tries li{background:var(--cell);border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;gap:10px}
+.tries .hot{background:var(--yel);color:#111}
+</style>
+<section class="panel" id="p-geo" role="tabpanel" hidden>
+  <h2>Geometry</h2>
+  <p class="sub" id="geo-sub">One multi-step problem a day. You get 5 tries, and each miss tells you whether you're too high or too low. A hint on how to solve it unlocks after 2 misses.</p>
+  <div class="geo">
+    <div class="fig" id="geo-f"></div>
+    <div>
+      <span class="tag" id="geo-t"></span>
+      <p class="prob" id="geo-p"></p>
+      <form class="row" id="geo-in"><div class="field"><input id="geo-q" inputmode="decimal" placeholder="Your answer" aria-label="Geometry answer" autocomplete="off"></div><button class="btn">Check</button></form>
+      <ul class="tries" id="geo-l"></ul>
+      <div id="geo-h"></div>
+      <div id="geo-r"></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="p-game" role="tabpanel" hidden>
+  <h2>Name that board game</h2>
+  <p class="sub" id="game-sub">A game from Mike's own shelf. You get 8 guesses, each compared with the answer on year, designer, player count, main mechanic, and theme. A description unlocks after 4 misses.</p>
+  <div class="row" id="game-in"><div class="field"><input id="game-q" placeholder="Type a board game…" autocomplete="off" aria-label="Board game guess"><ul class="sugg" id="game-s" hidden></ul></div><button class="btn" id="game-go">Guess</button></div>
+  <p class="count" id="game-c"></p>
+  <div id="game-h"></div>
+  <div class="grid" id="game-g"></div>
+  <div class="legend" id="game-lg"><span><i style="background:var(--grn)"></i>Match</span><span class="soft"><i style="background:var(--yel)"></i>Close: within 3 years, overlapping players, or a shared designer</span></div>
+  <div id="game-r"></div>
+</section>
+
+<style>
+.share{margin-top:22px;background:var(--card);border-radius:18px;padding:20px clamp(16px,4vw,30px);display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.share p{margin:0;font-weight:600}
+.modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.65);display:grid;place-items:center;padding:16px}
+.sheet{position:relative;width:100%;max-width:520px;max-height:92vh;overflow:auto;background:var(--card);color:var(--ink);border-radius:20px;padding:26px clamp(18px,5vw,30px) 24px;box-shadow:0 10px 0 #000;animation:pop .3s ease both}
+.sheet h2{font:400 clamp(28px,7vw,36px)/1.05 Bungee,system-ui;margin:0 0 4px;color:var(--uga)}
+.x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:var(--cell);color:var(--ink);font-size:24px;line-height:1}
+.rr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.rr b{font-size:13px;color:var(--mute);font-weight:600;grid-column:1/-1}
+.rr .v{font:400 22px/1 Bungee,system-ui;min-width:2.6em}
+.rr .v.w{color:var(--grn)}.rr .v.l{color:var(--mute)}
+.rr span{overflow-wrap:anywhere}
+.card{margin:14px 0;padding:14px 16px;background:var(--cell);border-radius:12px;font:600 16px/1.5 "DM Sans",system-ui;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
+.sheet .row .btn{flex:1 1 140px}
+#res-next{text-align:center}
+footer{color:var(--on);opacity:.8;font-size:13px;text-align:center;padding:10px 0 30px}
+</style>
+<div class="share" id="share" hidden><p id="share-p">You've finished today's rounds.</p><button class="btn" id="res-open">See results</button></div>
+<div class="modal" id="res" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="res-h">
+  <button class="x" id="res-x" aria-label="Close results">×</button>
+  <h2 id="res-h">ME AND MIKEDLE</h2><p class="sub" id="res-sub"></p>
+  <div id="res-rows"></div>
+  <pre class="card" id="res-t"></pre>
+  <div class="row"><button class="btn" id="res-copy">Copy results</button><button class="btn ghost" id="res-share" hidden>Share</button></div>
+  <p class="count" id="res-next"></p>
+</div></div>
+
+</div></main>
+<footer><div class="wrap">A new ME AND MIKEDLE every day at midnight. Made for Mike.</div></footer>
+
+<script>
+{
+// ---------- data ----------
+const SONGS=`Love Is a Battlefield|Pat Benatar|1983|Rock|USA|❤️⚔️🪖
+Juke Box Hero|Foreigner|1981|Rock|USA|🎵📦🦸
+Jessie's Girl|Rick Springfield|1981|Rock|Australia|😍👧🙅
+Rhythm of the Night|DeBarge|1985|R&B/Soul|USA|🥁🌙💃
+Tom Sawyer|Rush|1981|Rock|Canada|👦🪵📚
+Casanova|LeVert|1987|R&B/Soul|USA|💋🕺🌹
+Send Me an Angel|Real Life|1983|Synth-pop|Australia|📨👼
+Shout|Tears for Fears|1984|New wave|UK|📢📢📢
+Rock Me Amadeus|Falco|1985|Pop|Austria|🎹🎼🎩
+West End Girls|Pet Shop Boys|1985|Synth-pop|UK|🌆👧👧
+Forever Young|Alphaville|1984|Synth-pop|Germany|♾️👶
+Take On Me|a-ha|1985|Synth-pop|Norway|✏️📓🏍️
+Sweet Dreams (Are Made of This)|Eurythmics|1983|Synth-pop|UK|🍬😴💭
+Everybody Wants to Rule the World|Tears for Fears|1985|New wave|UK|👥👑🌍
+Dancing Queen|ABBA|1976|Dance/Disco|Sweden|💃👸🪩
+Africa|Toto|1982|Soft rock|USA|🌧️🌍🦁
+Maneater|Hall & Oates|1982|Pop|USA|👨🍽️😬
+Don't You (Forget About Me)|Simple Minds|1985|New wave|UK|🚫🧠🙋🏫
+Roxanne|The Police|1978|New wave|UK|🔴💡🚨
+Easy Lover|Philip Bailey & Phil Collins|1984|Pop|USA|😌❤️‍🔥👩
+Caribbean Queen (No More Love on the Run)|Billy Ocean|1984|R&B/Soul|UK|🏝️👸🏃
+Time After Time|Cyndi Lauper|1984|Pop|USA|⏰🔁⏰
+Bette Davis Eyes|Kim Carnes|1981|Pop|USA|🎬👀
+The Look|Roxette|1989|Pop|Sweden|👀✨💋
+Don't You Want Me|The Human League|1981|Synth-pop|UK|🍸👩‍💼🙏
+(I Just) Died in Your Arms|Cutting Crew|1986|Pop|UK|💀🤗🌙
+Karma Chameleon|Culture Club|1983|New wave|UK|☯️🦎🌈
+Tainted Love|Soft Cell|1981|Synth-pop|UK|🧪❤️🤢
+Enjoy the Silence|Depeche Mode|1990|Synth-pop|UK|😊🤫👑🪑
+Heaven Is a Place on Earth|Belinda Carlisle|1987|Pop|USA|☁️😇🌍
+Tarzan Boy|Baltimora|1985|Dance/Disco|Italy|🦍🌴👦
+Werewolves of London|Warren Zevon|1978|Rock|USA|🐺🌕💂
+Lovely Day|Bill Withers|1977|R&B/Soul|USA|☀️😊📅
+I Want to Know What Love Is|Foreigner|1984|Rock|USA|🤔❤️⛪
+I Still Haven't Found What I'm Looking For|U2|1987|Rock|Ireland|🔍🔍❌
+Come On Eileen|Dexys Midnight Runners|1982|New wave|UK|👋👩🎻
+True|Spandau Ballet|1983|New wave|UK|✅💯
+Easy|Commodores|1977|R&B/Soul|USA|😌🛋️☀️🗓️
+She Drives Me Crazy|Fine Young Cannibals|1988|Pop|UK|👩🚗🤪
+Don't Stop Believin'|Journey|1981|Rock|USA|🚫🛑🙏🚂
+The Power of Love|Huey Lewis and the News|1985|Rock|USA|⚡❤️🚗⏳
+Hold the Line|Toto|1978|Rock|USA|☎️⏳
+Heart of Glass|Blondie|1979|New wave|USA|❤️🪟💔
+Escape (The Piña Colada Song)|Rupert Holmes|1979|Soft rock|USA|🍍🥥🍹🌧️
+Like a Prayer|Madonna|1989|Pop|USA|🙏⛪🎤
+You Make My Dreams|Hall & Oates|1980|Pop|USA|💭✨✅
+Abracadabra|Steve Miller Band|1982|Rock|USA|🎩🐇✨
+Under Pressure|Queen & David Bowie|1981|Rock|UK|⬇️🗜️😰
+Call Me|Blondie|1980|New wave|USA|📞🤙
+Billie Jean|Michael Jackson|1983|Pop|USA|👶🙅‍♂️🧤
+Beat It|Michael Jackson|1983|Pop|USA|🥁🏃💨
+Every Breath You Take|The Police|1983|New wave|UK|😮‍💨👀
+Girls Just Want to Have Fun|Cyndi Lauper|1983|Pop|USA|👧👧🎉
+Livin' on a Prayer|Bon Jovi|1986|Rock|USA|½🛤️🙏
+Here Comes the Rain Again|Eurythmics|1984|Synth-pop|UK|🌧️🔁
+Rio|Duran Duran|1982|New wave|UK|🏖️💃🛥️
+Hungry Like the Wolf|Duran Duran|1982|New wave|UK|🤤🐺
+Need You Tonight|INXS|1987|Rock|Australia|🫵🌙
+Down Under|Men at Work|1981|Rock|Australia|🦘🥪⬇️
+Total Eclipse of the Heart|Bonnie Tyler|1983|Rock|UK|🌑❤️
+Careless Whisper|George Michael|1984|Pop|UK|🎷🤫💔
+Wake Me Up Before You Go-Go|Wham!|1984|Pop|UK|⏰😴➡️🏃
+Let's Dance|David Bowie|1983|Rock|UK|👟🕺🔴
+In the Air Tonight|Phil Collins|1981|Rock|UK|🌫️🌙🥁
+Sledgehammer|Peter Gabriel|1986|Rock|UK|🔨🔨
+Walking on Sunshine|Katrina and the Waves|1985|Pop|UK|🚶☀️😁
+Eye of the Tiger|Survivor|1982|Rock|USA|👁️🐯🥊
+September|Earth, Wind & Fire|1978|Dance/Disco|USA|📅2️⃣1️⃣
+Sweet Child o' Mine|Guns N' Roses|1987|Rock|USA|🍬👶🎸
+Owner of a Lonely Heart|Yes|1983|Rock|UK|🔑😔❤️
+Footloose|Kenny Loggins|1984|Rock|USA|🦶🎈🕺
+Danger Zone|Kenny Loggins|1986|Rock|USA|⚠️✈️
+When Doves Cry|Prince|1984|Pop|USA|🕊️😢
+Kiss|Prince|1986|Pop|USA|💋
+Ghostbusters|Ray Parker Jr.|1984|Pop|USA|👻🚫📞
+Material Girl|Madonna|1984|Pop|USA|💎👧💵
+Blue Monday|New Order|1983|Synth-pop|UK|🔵📅😩
+Just Like Heaven|The Cure|1987|New wave|UK|☁️😇💫
+Video Killed the Radio Star|The Buggles|1979|New wave|UK|📺🔪📻⭐
+Mr. Blue Sky|Electric Light Orchestra|1977|Rock|UK|👨🔵☁️☀️
+Rosanna|Toto|1982|Rock|USA|👩🥁
+Kids in America|Kim Wilde|1981|New wave|UK|🧒🇺🇸
+99 Luftballons|Nena|1983|New wave|Germany|9️⃣9️⃣🎈
+Der Kommissar|Falco|1982|Pop|Austria|🕵️❄️
+The Safety Dance|Men Without Hats|1982|New wave|Canada|🦺💃🎩
+Smooth Operator|Sade|1984|R&B/Soul|UK|🧈📞😎
+I Wanna Dance with Somebody|Whitney Houston|1987|Pop|USA|💃➕🫵
+Never Gonna Give You Up|Rick Astley|1987|Pop|UK|🚫🎁⬆️
+You Spin Me Round (Like a Record)|Dead or Alive|1984|Dance/Disco|UK|🌀💿
+Gloria|Laura Branigan|1982|Pop|USA|🗣️👩🎶
+Uptown Girl|Billy Joel|1983|Pop|USA|⬆️🏙️👧
+Ride Like the Wind|Christopher Cross|1979|Soft rock|USA|🏇💨
+What a Fool Believes|The Doobie Brothers|1978|Soft rock|USA|🤡💭
+Electric Avenue|Eddy Grant|1982|Pop|UK|⚡🛣️
+Mad World|Tears for Fears|1982|New wave|UK|😠🌍
+Hotel California|Eagles|1976|Rock|USA|🏨🌴🎸
+Relax|Frankie Goes to Hollywood|1983|Synth-pop|UK|😌🧘
+Just Can't Get Enough|Depeche Mode|1981|Synth-pop|UK|🙅🍽️
+Separate Ways (Worlds Apart)|Journey|1983|Rock|USA|↔️🛣️💔
+Jump|Van Halen|1984|Rock|USA|🦘⬆️🎹
+Ain't Nobody|Rufus & Chaka Khan|1983|R&B/Soul|USA|🙅‍♀️👤❤️
+I Ran (So Far Away)|A Flock of Seagulls|1982|New wave|UK|🏃💨🗺️
+Our House|Madness|1982|New wave|UK|🏠🏠
+Rich Girl|Hall & Oates|1977|Soft rock|USA|💰👧🙄
+Kiss on My List|Hall & Oates|1980|Pop|USA|💋📝
+Private Eyes|Hall & Oates|1981|Pop|USA|🕵️👀👏
+I Can't Go for That (No Can Do)|Hall & Oates|1981|R&B/Soul|USA|🙅🚫✋
+Out of Touch|Hall & Oates|1984|Pop|USA|🚫👆📡
+Sara Smile|Hall & Oates|1976|R&B/Soul|USA|👩😊
+She's Gone|Hall & Oates|1973|R&B/Soul|USA|👩➡️🚪
+ABC|The Jackson 5|1970|R&B/Soul|USA|🔤1️⃣2️⃣3️⃣
+I Want You Back|The Jackson 5|1969|R&B/Soul|USA|🫵🔙🙏
+I'll Be There|The Jackson 5|1970|R&B/Soul|USA|🙋📍🤝
+The Love You Save|The Jackson 5|1970|R&B/Soul|USA|❤️🛟
+Dancing Machine|The Jackson 5|1974|Dance/Disco|USA|💃🤖
+Rock with You|Michael Jackson|1979|Pop|USA|🪨🕺🫵
+Don't Stop 'Til You Get Enough|Michael Jackson|1979|Dance/Disco|USA|🚫🛑⏳💯
+One More Time|Daft Punk|2000|Electronic|France|☝️➕⏰🎉
+Get Lucky|Daft Punk|2013|Electronic|France|🍀🌙🕺
+Around the World|Daft Punk|1997|Electronic|France|🔄🌍🔄🌍
+Harder, Better, Faster, Stronger|Daft Punk|2001|Electronic|France|💪⬆️⚡💪
+Digital Love|Daft Punk|2001|Electronic|France|💻❤️💭
+Instant Crush|Daft Punk|2013|Electronic|France|⚡😍
+Lose Yourself to Dance|Daft Punk|2013|Electronic|France|🫵🌀💃
+Superstition|Stevie Wonder|1972|R&B/Soul|USA|🪜🐈‍⬛🪞
+Sir Duke|Stevie Wonder|1976|R&B/Soul|USA|🎩🎺🎷
+Le Freak|Chic|1978|Dance/Disco|USA|😜🕺🎶
+Stayin' Alive|Bee Gees|1977|Dance/Disco|UK|🚶🫀❤️‍🩹
+I Will Survive|Gloria Gaynor|1978|Dance/Disco|USA|💪🧍‍♀️🚪
+Go Your Own Way|Fleetwood Mac|1977|Rock|UK|🫵🛣️↗️
+Dreams|Fleetwood Mac|1977|Rock|UK|💭🌧️
+More Than a Feeling|Boston|1976|Rock|USA|➕🫀🎸
+Bohemian Rhapsody|Queen|1975|Rock|UK|🎭🎵🙃
+Another One Bites the Dust|Queen|1980|Rock|UK|➕1️⃣🦷💨
+Purple Rain|Prince|1984|Rock|USA|🟣🌧️
+Born in the U.S.A.|Bruce Springsteen|1984|Rock|USA|👶🇺🇸
+Dancing in the Dark|Bruce Springsteen|1984|Rock|USA|💃🌑
+Thriller|Michael Jackson|1982|Pop|USA|🧟🌕🕺
+Faith|George Michael|1987|Pop|UK|🙏🎸
+Take My Breath Away|Berlin|1986|Synth-pop|USA|😮‍💨✈️
+Head over Heels|Tears for Fears|1985|New wave|UK|🙃❤️👠
+Wouldn't It Be Good|Nik Kershaw|1984|Synth-pop|UK|🤔👍
+Big in Japan|Alphaville|1984|Synth-pop|Germany|📏🇯🇵`.split('\n').map(l=>{const[t,a,y,g,c,e]=l.split('|');return{t,a,y:+y,g,c,e}});
+
+const GAMES=`Dominion|2008|Donald X. Vaccarino|2|4|Deck-building|Medieval|You start with a puny deck of copper and estates and buy your way into a kingdom, one card at a time. The game that started a whole genre.
+Stone Age|2008|Bernd Brunnhofer|2|4|Worker placement|Ancient|Send your tribe out to hunt, gather wood, and make tools, then roll dice to see how well they did.
+7 Wonders|2010|Antoine Bauza|3|7|Card drafting|Ancient|Pick a card, pass the hand, and build up a civilization over three ages, all at the same time as everyone else.
+Descent: Journeys in the Dark|2005|Kevin Wilson|2|5|Dungeon crawl|Fantasy|Heroes battle through miniature-filled dungeons while one player plays the overlord running all the monsters.
+Terraforming Mars|2016|Jacob Fryxelius|1|5|Engine building|Sci-fi|Corporations race to raise the temperature, oxygen, and oceans of the red planet, with hundreds of unique project cards.
+Agricola|2007|Uwe Rosenberg|1|5|Worker placement|Farming|Grow a 17th-century farm family, and make sure there's enough food at harvest or start begging.
+Puerto Rico|2002|Andreas Seyfarth|3|5|Role selection|Historical|Choose roles like Builder, Mayor, and Captain to grow plantations and ship goods back to Europe.
+Carcassonne|2000|Klaus-Jürgen Wrede|2|5|Tile placement|Medieval|Lay down tiles to build a French countryside of cities, roads, and cloisters, then claim them with your meeples.
+Catan|1995|Klaus Teuber|3|4|Trading|Exploration|Settle an island, roll for resources, and trade wheat for sheep (or wood). The modern classic that kicked the door open.
+Ticket to Ride|2004|Alan R. Moon|2|5|Route building|Trains|Collect colored train cards and claim railway routes across the map to connect your secret destination cities.
+Pandemic|2008|Matt Leacock|2|4|Cooperative|Medical|A team of specialists races around the globe to cure four diseases before outbreaks spiral out of control.
+Power Grid|2004|Friedemann Friese|2|6|Auction|Industry|Bid on power plants, buy fuel on a shifting market, and build out a network of cities.
+Le Havre|2008|Uwe Rosenberg|1|5|Worker placement|Industry|Build ships and buildings in a busy French port, and keep your workers fed as the economy industrializes.
+Caverna: The Cave Farmers|2013|Uwe Rosenberg|1|7|Worker placement|Fantasy|Lead a family of dwarves who dig out caves, mine for rubies, farm the forest, and go adventuring.
+Twilight Struggle|2005|Ananda Gupta & Jason Matthews|2|2|Card-driven|Cold War|A two-player tug of war between the USA and USSR, played out over 45 years of real history events.
+Gloomhaven|2017|Isaac Childres|1|4|Dungeon crawl|Fantasy|A massive campaign of tactical card-driven combat in a world that changes as your mercenaries retire and new ones unlock.
+Wingspan|2019|Elizabeth Hargrave|1|5|Engine building|Nature|Attract birds to your wildlife preserves, with gorgeous cards and a birdfeeder dice tower.
+Scythe|2016|Jamey Stegmaier|1|5|Engine building|Alt-history|Factions in an alternate 1920s Eastern Europe farm, build, and stomp around in giant mechs.
+Brass: Birmingham|2018|Gavan Brown & Matt Tolman & Martin Wallace|2|4|Network building|Industry|Build canals, railways, and industries across the Industrial Revolution in England's West Midlands.
+Spirit Island|2017|R. Eric Reuss|1|4|Cooperative|Fantasy|Play as island spirits who work together to drive off colonizing invaders with fear and elemental power.
+Azul|2017|Michael Kiesling|2|4|Tile drafting|Art|Draft colorful tiles from factory displays to decorate a Portuguese palace wall, and don't let any fall on the floor.
+Splendor|2014|Marc André|2|4|Engine building|Renaissance|Collect gem chips to buy mines, shops, and caravans as a Renaissance merchant, and win over nobles.
+Lords of Waterdeep|2012|Peter Lee & Rodney Thompson|2|5|Worker placement|Fantasy|Secret lords of a famous fantasy city hire adventurers to finish quests and grow their influence.
+Small World|2009|Philippe Keyaerts|2|5|Area control|Fantasy|Mix races and special powers, like Flying Halflings or Berserk Ratmen, to conquer a map that's too small for everyone.
+The Castles of Burgundy|2011|Stefan Feld|1|4|Dice|Medieval|Use dice to pick hex tiles and build out a princedom in 15th-century France.
+Concordia|2013|Mac Gerdts|2|5|Hand management|Ancient|Trade and settle around the Roman Empire, with a clever scoring system tied to the gods.
+Great Western Trail|2016|Alexander Pfister|2|4|Deck-building|Western|Drive cattle across the plains to Kansas City, upgrading your herd and your buildings along the way.
+Mage Knight|2011|Vlaada Chvátil|1|4|Deck-building|Fantasy|An epic, crunchy deck-building adventure where a powerful knight explores, fights, and conquers cities.
+Through the Ages: A New Story of Civilization|2015|Vlaada Chvátil|2|4|Card drafting|Civilization|Guide a civilization from antiquity to the modern age by managing leaders, wonders, and technologies.
+Codenames|2015|Vlaada Chvátil|2|8|Party|Spies|Spymasters give one-word clues so their teams can find their agents in a grid of words.
+Eclipse|2011|Touko Tahkokallio|2|6|4X|Sci-fi|Explore, expand, exploit, and exterminate across the galaxy, and design your own starships.
+Twilight Imperium (4th Edition)|2017|Dane Beltrami & Corey Konieczka & Christian T. Petersen|3|6|4X|Sci-fi|An all-day epic of galactic politics, trade, and war. Clear your Saturday.
+Arkham Horror|2005|Richard Launius & Kevin Wilson|1|8|Cooperative|Horror|Investigators roam a 1920s Massachusetts town closing gates to other worlds before an Ancient One wakes up.
+Race for the Galaxy|2007|Thomas Lehmann|2|4|Role selection|Sci-fi|A fast, icon-heavy card game about building a galactic empire through role selection.
+Dead of Winter|2014|Jonathan Gilmour & Isaac Vega|2|5|Cooperative|Horror|Survivors hold out in a zombie winter, and one of them may be a traitor with a secret agenda.
+Viticulture|2013|Jamey Stegmaier & Alan Stone|1|6|Worker placement|Farming|Inherit a run-down Tuscan vineyard and turn it into a world-class winery.
+Everdell|2018|James A. Wilson|1|4|Worker placement|Nature|Woodland critters build a city under a giant 3D Ever Tree over the seasons.
+Orléans|2014|Reiner Stockhausen|2|4|Bag building|Medieval|Recruit followers into your bag, then draw them out to work in medieval France.
+Tzolk'in: The Mayan Calendar|2012|Simone Luciani & Daniele Tascini|2|4|Worker placement|Ancient|Workers ride on giant interlocking gears that turn every round, so timing is everything.
+Ark Nova|2021|Mathias Wigge|1|4|Engine building|Nature|Plan and build a modern, science-based zoo while supporting conservation projects.
+Root|2018|Cole Wehrle|2|4|Area control|Woodland|Cute woodland animals fight a war for the forest, and every faction plays completely differently.
+El Grande|1995|Wolfgang Kramer & Richard Ulrich|2|5|Area control|Medieval|Grandees in medieval Spain move their caballeros around the regions while the king's position shifts.
+Tigris & Euphrates|1997|Reiner Knizia|2|4|Tile placement|Ancient|Build and clash kingdoms in ancient Mesopotamia. Your score is only as good as your weakest color.
+Hanabi|2010|Antoine Bauza|2|5|Cooperative|Fireworks|Players hold their cards facing out, so everyone can see your hand except you. Build a fireworks show together.
+Dixit|2008|Jean-Louis Roubira|3|6|Party|Dreamlike|Give a clue for a surreal illustrated card. Not too obvious, not too obscure.
+Galaxy Trucker|2007|Vlaada Chvátil|2|4|Tile placement|Sci-fi|Race to build a spaceship out of sewer pipes, then watch meteors tear it apart.
+Caylus|2005|William Attia|2|5|Worker placement|Medieval|Build up a medieval town and the king's castle. One of the games that popularized worker placement.
+Kingdom Builder|2012|Donald X. Vaccarino|2|4|Tile placement|Medieval|Place settlements on terrain based on the card you drew, with goals that change every game.
+Star Realms|2014|Robert Dougherty & Darwin Kastle|2|2|Deck-building|Sci-fi|A fast space-combat deck-builder about buying ships and bases and blowing up your opponent.
+Robinson Crusoe: Adventure on the Cursed Island|2012|Ignacy Trzewiczek|1|4|Cooperative|Adventure|Castaways struggle to survive a deadly island, where the island itself is the enemy.
+Clank!|2016|Paul Dennen|2|4|Deck-building|Fantasy|Sneak into a dragon's lair to steal treasure. Every noise you make might wake it up.
+Cascadia|2021|Randy Flynn|1|4|Tile placement|Nature|Build Pacific Northwest habitats and place wildlife in the patterns your scoring cards want.
+Lost Ruins of Arnak|2020|Elwen & Mín|1|4|Deck-building|Adventure|Expedition leaders explore a jungle island, mixing deck-building with worker placement.
+Dune: Imperium|2020|Paul Dennen|1|4|Deck-building|Sci-fi|Deck-building meets worker placement in a desert-planet power struggle full of alliances and conflict.
+King of Tokyo|2011|Richard Garfield|2|6|Dice|Monsters|Giant monsters roll dice to smash each other and take over the city.
+Patchwork|2014|Uwe Rosenberg|2|2|Tile placement|Quilting|A two-player puzzle about sewing the best quilt with buttons as currency.
+Istanbul|2014|Rüdiger Dorn|2|5|Pick-up and deliver|Bazaar|Merchants and their assistants dash around a bazaar to gather rubies.
+Five Tribes|2014|Bruno Cathala|2|4|Mancala|Arabian Nights|Move meeples around a grid in a mancala-style twist to control a mythical sultanate.
+Mansions of Madness|2011|Corey Konieczka|1|5|Cooperative|Horror|Investigators explore haunted mansions and unravel creeping cosmic mysteries.
+Forbidden Island|2010|Matt Leacock|2|4|Cooperative|Adventure|Recover four treasures from an island that's sinking under your feet.
+Alhambra|2003|Dirk Henn|2|6|Tile placement|Historical|Pay architects in four currencies to build the most impressive palace in Granada.
+Food Chain Magnate|2015|Jeroen Doumen & Joris Wiersinga|2|5|Economic|Fast food|A brutal, heavy business game about building a fast-food empire by hiring and training staff.
+Blood Rage|2015|Eric M. Lang|2|4|Card drafting|Vikings|Viking clans fight for glory and Valhalla as Ragnarök destroys the world.
+Battlestar Galactica|2008|Corey Konieczka|3|6|Hidden roles|Sci-fi|Humans flee across space, and some of them might secretly be Cylons.
+Imperial|2006|Mac Gerdts|2|6|Economic|Historical|Investors, not nations, pull the strings of pre-WWI Europe's great powers.
+Keyflower|2012|Sebastian Bleasdale & Richard Breese|2|6|Auction|Medieval|Your workers are your currency as you bid on and use village tiles over four seasons.
+Gaia Project|2017|Jens Drögemüller & Helge Ostertag|1|4|Engine building|Sci-fi|Fourteen alien factions terraform planets and build networks across a galaxy. It started as a space reboot of Terra Mystica.
+Slay the Spire: The Board Game|2024|Gary Dworetsky & Anthony Giovannetti & Casey Yano|1|4|Deck-building|Fantasy|A cooperative version of the roguelike video game: climb the tower, fight monsters, and build a deck as a team.
+The Gang|2024|John Cooper & Kory Heath|3|6|Cooperative|Poker|Cooperative Texas Hold'em. Without talking about your cards, the whole table has to rank its hands from weakest to strongest.
+Werewords|2017|Ted Alspach|4|10|Hidden roles|Word game|A yes-or-no guessing game where someone knows the secret word and a hidden werewolf is trying to steer everyone wrong.
+Bang!|2002|Emiliano Sciarra|4|7|Hidden roles|Western|The Sheriff and deputies face off against outlaws and a renegade in a Wild West shootout of hidden identities.
+Betrayal at House on the Hill|2004|Bruce Glassco|3|6|Exploration|Horror|Explore a haunted mansion room by room until the haunt starts, when one player turns traitor.
+Vegas Showdown|2005|Henry Stern|3|5|Auction|Casino|Bid on rooms like slot parlors, lounges, and theaters to build the most famous casino-hotel on the Strip.
+RoboRally|1994|Richard Garfield|2|8|Programming|Robots|Program your robot's moves in secret, then watch the chaos as robots shove each other into pits and lasers.
+Mystery of the Abbey|2003|Bruno Faidutti & Serge Laget|3|6|Deduction|Medieval|Monks sneak around a medieval abbey asking each other questions to figure out which brother committed the crime.
+Smash Up|2012|Paul Peterson|2|4|Hand management|Mashup|Shuffle two silly factions together, like Pirate Ninjas or Alien Dinosaurs, and fight over bases.
+Trio|2021|Kaya Miyano|3|6|Memory|Numbers|A quick card game of memory and deduction: flip cards from hands and the middle to find three of a kind.
+Hot Streak|2025|Jon Perry|2|9|Betting|Racing|Bet on a race of costumed mascots that might run backward, fall over, or get folded off the board.
+Camel Up|2014|Steffen Bogen|2|8|Betting|Racing|Bet on camels that stack on top of each other, so a camel in last place can suddenly ride to the front.
+Magical Athlete|2025|Richard Garfield & Takashi Ishida|2|6|Card drafting|Racing|Draft a team of absurd racers, each with a game-breaking power, and race them four times.
+Wizard|1984|Ken Fisher|3|6|Trick-taking|Fantasy|A trick-taking card game where you bid exactly how many tricks you'll win each round, with wizards and jesters in the deck.
+Coda|2002|Hiroaki Suzuki & Eiji Wakasugi|2|4|Deduction|Numbers|Players hide rows of numbered tiles in order and take turns guessing each other's hidden code.
+Eldritch Horror|2013|Corey Konieczka & Nikki Valens|1|8|Cooperative|Horror|Investigators travel the whole globe solving mysteries to stop an Ancient One from waking up.
+Just One|2018|Ludovic Roudy & Bruno Sautter|3|7|Party|Words|Everyone writes a one-word clue for the guesser, but duplicate clues get erased before the guesser sees them.
+Planet Unknown|2022|Ryan Lambert & Adam Rehberg|1|6|Tile placement|Sci-fi|Fit polyomino tiles onto your planet as everyone picks from a big rotating lazy Susan in the middle of the table.
+Roll Player Adventures|2021|Keith Matejka & John Brieger|1|4|Dice|Fantasy|A cooperative storybook campaign where your heroes roll and place dice to explore, fight, and make choices that change the story.
+Zombicide|2012|Raphaël Guiton & Jean-Baptiste Lullien & Nicolas Raoult|1|6|Cooperative|Zombies|Survivors team up to fight off swarms of zombie miniatures on city-street tiles, and the horde grows every turn.
+Hive|2001|John Yianni|2|2|Abstract|Bugs|A two-player abstract game with no board: surround your opponent's queen bee with insect tiles.
+Mythic Mischief|2022|Max Anderson & Zac Dixon & Austin Harrison|1|4|Action points|Magic school|Students at a magical school push bookcases around the library to score mischief and stay away from the Tomekeeper.
+TransAmerica|2001|Franz-Benno Delonge|2|6|Network building|Trains|Race to connect your five secret cities with rail lines that everyone shares and builds on together.
+Power Grid: The First Sparks|2011|Friedemann Friese|2|6|Auction|Stone Age|A Stone Age spin on Power Grid where clans bid on hunting tech and spread across a map to feed their people.
+Abracada...What?|2014|Gary Kim|2|5|Deduction|Magic|Wizards hold spell stones facing out, so you see everyone's spells but your own, and must cast the ones you think you have.
+Aeon's End|2016|Kevin Riley|1|4|Deck-building|Fantasy|A cooperative deck-builder with no shuffling, defending the last city of humanity from a monstrous nemesis.
+The Lord of the Rings: The Card Game|2011|Nate French|1|2|Cooperative|Fantasy|A cooperative living card game where heroes of Middle-earth take on quests drawn from the books.
+Colt Express|2014|Christophe Raimbault|2|6|Programming|Western|Bandits secretly program their moves to rob a 3D cardboard train, and chaos follows when the plans collide.
+Mystic Vale|2016|John D. Clair|2|4|Deck-building|Fantasy|Card crafting with clear sleeves: you layer new powers onto your cards to heal a cursed valley.
+Karuba|2015|Rüdiger Dorn|2|4|Tile placement|Adventure|Everyone gets the same jungle tiles in the same order and races their explorers down the paths to temples.
+Brass|2007|Martin Wallace|3|4|Network building|Industry|The original Brass: build cotton mills, canals, and railways across Lancashire during the Industrial Revolution.
+Dungeon Twister 2: Prison|2009|Christophe Boelinger|1|2|Action points|Fantasy|Two teams of adventurers try to escape a dungeon whose rooms rotate, with no dice, only planning and bluffing.
+Thurn and Taxis|2006|Andreas Seyfarth & Karen Seyfarth|2|4|Route building|Postal|Build postal routes between towns in 1500s Germany, collecting city cards and trading up your carriages.
+Sagrada|2017|Adrian Adamescu & Daryl Andrews|1|4|Dice|Art|Draft colorful dice to build a stained glass window, following strict rules about colors and numbers side by side.
+The Bloody Inn|2015|Nicolas Robert|1|4|Hand management|Crime|A family of innkeepers in 1830s France rob their guests and bury the evidence. Pitch-black humor.
+Vast: The Crystal Caverns|2016|Patrick Leder|1|5|Asymmetric|Fantasy|Every player plays a different role, from the knight to the goblins, the dragon, and even the cave itself.
+Ghost Stories|2008|Antoine Bauza|1|4|Cooperative|Ghosts|Taoist monks defend a village from endless waves of ghosts and the return of the evil lord Wu-Feng.
+Adrenaline|2016|Filip Neduk|3|5|Combat|Sci-fi|A first-person shooter video game turned into a board game: grab ammo and weapons and frag your friends.
+Tyrants of the Underdark|2016|Peter Lee & Rodney Thompson & Andrew Veen|2|4|Deck-building|Fantasy|Drow houses recruit minions with a deck-builder and spread across a map of the Underdark to take control.
+Scotland Yard|1983|Projekt Team III|2|6|Hidden movement|Crime|Detectives chase the hidden Mr. X across London by taxi, bus, and underground, using only his ticket trail.
+Rococo|2013|Matthias Cramer & Louis Malz & Stefan Malz|2|5|Deck-building|Fashion|Run a dressmaking workshop in 1700s France, making gowns for nobles before the king's grand ball.
+Saint Petersburg|2004|Bernd Brunnhofer|2|4|Card drafting|Historical|Build up czarist St. Petersburg with workers, buildings, and aristocrats over phases that pay out in turn.
+Belfort|2011|Jay Cormier & Sen-Foong Lim|2|5|Worker placement|Fantasy|Elves, dwarves, and gnomes are your workers as you help build the new city of Belfort.
+Clank! Legacy: Acquisitions Incorporated|2019|Andy Clautice & Paul Dennen|2|4|Deck-building|Fantasy|A legacy campaign of Clank! where your adventuring company grows into a business between dungeon runs.
+The Big Book of Madness|2015|Maxime Rambourg|2|5|Cooperative|Fantasy|Magic students team up to defeat monsters escaping from a forbidden spellbook before they go mad.
+Cathedral|1978|Robert P. Moore|2|2|Abstract|Medieval|Two players place wooden buildings inside a walled city, trying to claim the most territory.
+Deception: Murder in Hong Kong|2014|Tobey Ho|4|12|Hidden roles|Crime|A forensic scientist hints at the evidence while investigators try to spot the murderer hiding among them.
+Last Friday|2011|Antonio Ferrara & Sebastiano Fiorillo|2|6|Hidden movement|Horror|Campers at an '80s summer camp hunt for a hidden maniac, and he hunts them right back.
+Mr. Jack|2006|Bruno Cathala & Ludovic Maublanc|2|2|Deduction|Crime|One player secretly is Jack the Ripper among eight suspects, and the inspector has to figure out which one before he escapes.
+Century: Spice Road|2017|Emerson Matsuuchi|2|5|Hand management|Trading|Trade and upgrade spices along the caravan routes to fill orders, with a hand of cards that grows over time.
+Formula D|2008|Eric Randall & Laurent Lavaur|2|10|Dice|Racing|Shift gears to roll bigger or smaller dice as you race cars around famous tracks without blowing out.
+Castles of Mad King Ludwig|2014|Ted Alspach|1|4|Tile placement|Castles|Build an outrageous castle room by room, with players taking turns setting the prices for everyone else.
+Betrayal Legacy|2018|Rob Daviau|3|5|Legacy|Horror|A campaign version of Betrayal where the haunted house grows across generations of the same families.
+Horrified|2019|Prospero Hall|1|5|Cooperative|Horror|Villagers team up against classic movie monsters like Dracula, the Wolf Man, and the Creature from the Black Lagoon.
+The Night Cage|2021|Christopher Ryan Chan & Chris McMahon & Rosswell Saunders|1|5|Cooperative|Horror|Prisoners carrying only candles explore a pitch-black labyrinth where the tiles disappear behind them.
+Mysterium|2015|Oleksandr Nevskiy & Oleg Sidorenko|2|7|Cooperative|Ghosts|A ghost who can't speak sends surreal dream cards to mediums trying to solve its murder.
+Seasons|2012|Régis Bonnessée|2|4|Card drafting|Fantasy|Wizards draft magic items and use seasonal dice to gather energy over a three-year tournament.
+Memoir '44|2004|Richard Borg|2|8|Hand management|World War II|Two-player battles from World War II, where command cards decide which part of the front can move.
+Talisman|1983|Robert Harris|2|6|Roll and move|Fantasy|Adventurers roll their way around a magical land, growing stronger before racing to the Crown of Command.
+Long Shot|2009|Chris Handy|2|8|Betting|Horse racing|Bet on horses, help them along, and buy stakes in them during a dice-driven race.
+Flamme Rouge|2016|Asger Harding Granerud|2|4|Hand management|Cycling|Manage the energy decks of two riders and draft behind the pack to win a bike race.
+Downforce|2017|Wolfgang Kramer|2|6|Betting|Racing|Race cars with cards that also move other drivers, and bet on who will win while the race is still going.
+T.I.M.E Stories|2015|Peggy Chassenet & Manuel Rozoy|2|4|Cooperative|Time travel|Time agents jump into other people's bodies to solve a mystery, resetting and retrying until they get it right.
+Kingsburg|2007|Andrea Chiarvesio & Luca Iennaco|2|5|Dice|Fantasy|Roll dice to win favor from the king's advisors and build up your province before the winter invasion.
+Colosseum|2007|Wolfgang Kramer & Markus Lübke|3|5|Auction|Ancient|Put on the grandest shows in Rome by bidding for performers, nobles, and arena upgrades.
+Pirate's Cove|2002|Paul Randles & Daniel Stahl|3|5|Simultaneous action|Pirates|Pirate captains secretly choose which island to raid, then fight whoever shows up at the same place.
+Shadows over Camelot|2005|Serge Laget & Bruno Cathala|3|7|Cooperative|Arthurian|Knights of the Round Table complete quests together, but one of them might secretly be a traitor.
+Cleopatra and the Society of Architects|2006|Bruno Cathala & Ludovic Maublanc|3|5|Set collection|Ancient Egypt|Build Cleopatra's palace in 3D, but take too many shady deals and you get fed to the crocodiles.
+Forgotten Waters|2020|Mr. Bistro & J. Arthur Ellis & Isaac Vega|3|7|Cooperative|Pirates|A pirate story adventure narrated by an app, where the crew plays a quirky role and votes on what happens next.
+Jaws|2019|Prospero Hall|2|4|Hidden movement|Shark|One player is the shark, hunting swimmers around Amity Island while the others try to track it down and kill it.
+Ready Set Bet|2022|John D. Clair|2|9|Betting|Horse racing|A real-time horse race where everyone shouts out bets as the dice move the horses down the track.
+Turing Machine|2022|Fabien Gridel & Yoann Levet|1|4|Deduction|Puzzle|Use punch cards to test codes against a machine's hidden rules and crack the code first.
+Krosmaster: Arena|2012|Murat Célébi & Nicolas Degouy & TOT|2|4|Action points|Anime|Tactical battles between teams of anime-style miniatures on a gridded arena board.
+The Quacks of Quedlinburg|2018|Wolfgang Warsch|2|4|Bag building|Potions|Draw ingredients from your bag to brew a potion, but too many cherry bombs and the pot explodes.
+Above and Below|2015|Ryan Laukat|2|4|Worker placement|Fantasy|Build a village above ground and explore caves beneath it, with a storybook full of encounters.
+Summoner Wars|2009|Colby Dauch|2|4|Hand management|Fantasy|Rival summoners battle with armies of cards on a grid, summoning units and casting spells.
+The Magnificent|2019|Eilif Svensson & Kristian Amundsen Østby|1|4|Dice|Circus|Run a traveling circus: draft dice to train performers, raise tents, and put on shows from town to town.
+New York 1901|2015|Chénier La Salle|2|4|Tile placement|City building|Build the Manhattan skyline with skyscraper tiles, tearing down old buildings to put up taller ones.
+Blue Moon City|2006|Reiner Knizia|2|4|Set collection|Fantasy|Rebuild a ruined fantasy city using cards from its different peoples and earn dragon scales.
+The Isle of Cats|2019|Frank West|1|4|Tile placement|Cats|Rescue cats shaped like polyomino tiles and fit them into your boat before the island is destroyed.
+Lords of Vegas|2010|James Ernest & Mike Selinker|2|4|Dice|Casino|Build casinos on the Strip, then gamble to take over your rivals' properties.
+Prophecy|1993|Vladimír Suchý|2|5|Roll and move|Fantasy|Adventurers travel a fantasy land collecting artifacts to become the next Guardian.
+Lewis & Clark: The Expedition|2013|Cédrick Chaboussit|1|5|Hand management|Exploration|Race up the Missouri and over the Rockies by recruiting characters and managing your expedition.
+Village|2011|Inka Brand & Markus Brand|2|4|Worker placement|Medieval|Your family members grow old and die across generations as you build your legacy in a village.
+The Pillars of the Earth|2006|Michael Rieneck & Stefan Stadler|2|4|Worker placement|Medieval|Build a cathedral in 12th-century England, based on Ken Follett's novel.
+Entdecker|1996|Klaus Teuber|2|4|Tile placement|Exploration|Explore an unknown ocean, placing tiles to map new islands and claim them.
+Tiny Towns|2019|Peter McPherson|1|6|Tile placement|Animals|Build a tiny town on a 4-by-4 grid, where everyone must place the resources that each player names.
+The Adventurers: The Temple of Chac|2009|Guillaume Blossier & Frédéric Henry|2|6|Push your luck|Adventure|Tomb raiders grab treasure as an ancient temple collapses around them, Indiana Jones style.
+Sheriff of Nottingham|2014|André Zatz & Sérgio Halaban|3|5|Bluffing|Medieval|Merchants try to smuggle goods past the Sheriff, who decides whose bags to search.
+Airlines Europe|2011|Alan R. Moon|2|5|Economic|Airlines|Buy stock in airlines and expand their routes across Europe to cash in on the ones you own.
+Letters from Whitechapel|2011|Gabriele Mari & Gianluca Santopietro|2|6|Hidden movement|Crime|Police try to track Jack the Ripper through the streets of 1888 London.
+Lost Cities|1999|Reiner Knizia|2|2|Card game|Exploration|A two-player card game about funding expeditions, where unfinished expeditions cost you points.`.split('\n').map(l=>{const[n,y,d,mn,mx,m,t,b]=l.split('|');return{n,y:+y,d:d.split(' & '),mn:+mn,mx:+mx,m,t,b}});
+
+// ---------- day + rng ----------
+const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const EPOCH=new Date(2026,11,13);
+const day=Math.max(0,Math.round((today-EPOCH)/864e5));
+const num=day+1;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const order=(n,seed)=>{const a=[...Array(n).keys()],r=rng(seed);for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(list,seed)=>{const cyc=Math.floor(day/list.length),o=order(list.length,seed+cyc*977);return list[o[day%list.length]]};
+const OWN=["Ark Nova", "Gloomhaven", "Terraforming Mars", "Spirit Island", "Gaia Project", "Slay the Spire: The Board Game", "7 Wonders", "Scythe", "Arkham Horror", "Wingspan", "Ticket to Ride", "Everdell", "Puerto Rico", "Agricola", "Pandemic", "Power Grid", "The Gang", "Werewords", "Bang!", "Azul", "Descent: Journeys in the Dark", "Betrayal at House on the Hill", "Vegas Showdown", "RoboRally", "Mystery of the Abbey", "Lords of Waterdeep", "Smash Up", "Trio", "Hanabi", "Hot Streak", "Camel Up", "Magical Athlete", "Wizard", "Dominion", "Coda", "Eldritch Horror", "Just One", "Codenames", "Planet Unknown", "Stone Age", "Roll Player Adventures", "Zombicide", "Hive", "Mythic Mischief", "TransAmerica", "Mage Knight", "Power Grid: The First Sparks", "El Grande", "Abracada...What?", "Aeon's End", "The Lord of the Rings: The Card Game", "Colt Express", "Mystic Vale", "Karuba", "The Castles of Burgundy", "Brass", "Dungeon Twister 2: Prison", "Thurn and Taxis", "Sagrada", "The Bloody Inn", "Vast: The Crystal Caverns", "Viticulture", "Ghost Stories", "Adrenaline", "Tyrants of the Underdark", "Scotland Yard", "Robinson Crusoe: Adventure on the Cursed Island", "Rococo", "Saint Petersburg", "Belfort", "Orléans", "Clank! Legacy: Acquisitions Incorporated", "The Big Book of Madness", "Cathedral", "Deception: Murder in Hong Kong", "Last Friday", "Mr. Jack", "Century: Spice Road", "Formula D", "Dead of Winter", "Castles of Mad King Ludwig", "Betrayal Legacy", "Horrified", "The Night Cage", "Mysterium", "Seasons", "Memoir '44", "Talisman", "Blood Rage", "Long Shot", "Flamme Rouge", "Downforce", "T.I.M.E Stories", "Kingsburg", "Colosseum", "Pirate's Cove", "Shadows over Camelot", "Small World", "Cleopatra and the Society of Architects", "Forgotten Waters", "Jaws", "King of Tokyo", "Ready Set Bet", "Turing Machine", "Krosmaster: Arena", "The Quacks of Quedlinburg", "Above and Below", "Summoner Wars", "The Magnificent", "New York 1901", "Blue Moon City", "The Isle of Cats", "Lords of Vegas", "Prophecy", "Lewis & Clark: The Expedition", "Village", "The Pillars of the Earth", "Entdecker", "Tiny Towns", "Battlestar Galactica", "The Adventurers: The Temple of Chac", "Sheriff of Nottingham", "Airlines Europe", "Letters from Whitechapel", "Lost Cities", "Clank!"];
+const DZ={"Love Is a Battlefield": 646326522, "Juke Box Hero": 977945, "Jessie's Girl": 454843722, "Rhythm of the Night": 75392184, "Tom Sawyer": 10303625, "Casanova": 6918266, "Send Me an Angel": 75766534, "Shout": 88845907, "Rock Me Amadeus": 958977102, "West End Girls": 462775272, "Forever Young": 698274, "Take On Me": 664107, "Sweet Dreams (Are Made of This)": 561836, "Everybody Wants to Rule the World": 88845911, "Dancing Queen": 884025, "Africa": 1079668, "Maneater": 569561, "Don't You (Forget About Me)": 5079647, "Roxanne": 2525877, "Easy Lover": 102241218, "Caribbean Queen (No More Love on the Run)": 13707572, "Time After Time": 72194073, "Bette Davis Eyes": 3153065, "The Look": 3092167, "Don't You Want Me": 3092940, "(I Just) Died in Your Arms": 3152709, "Karma Chameleon": 3152791, "Tainted Love": 4255662, "Enjoy the Silence": 68515055, "Heaven Is a Place on Earth": 24968371, "Tarzan Boy": 3389903, "Werewolves of London": 773638, "Lovely Day": 70016835, "I Want to Know What Love Is": 977948, "I Still Haven't Found What I'm Looking For": 925800, "Come On Eileen": 4255658, "True": 3130319, "Easy": 918115, "She Drives Me Crazy": 1178372072, "Don't Stop Believin'": 625643, "The Power of Love": 3116046, "Hold the Line": 1078779, "Heart of Glass": 3121608, "Escape (The Piña Colada Song)": 1760979217, "Like a Prayer": 664507, "You Make My Dreams": 546004, "Abracadabra": 404237102, "Under Pressure": 4091932171, "Call Me": 3121749, "Billie Jean": 4603408, "Beat It": 4763165, "Every Breath You Take": 2525864, "Girls Just Want to Have Fun": 72194071, "Livin' on a Prayer": 538660022, "Here Comes the Rain Again": 1022289, "Rio": 4127462, "Hungry Like the Wolf": 3130433, "Need You Tonight": 428612492, "Down Under": 1030221, "Total Eclipse of the Heart": 911445762, "Careless Whisper": 14525086, "Wake Me Up Before You Go-Go": 15194531, "Let's Dance": 565656032, "In the Air Tonight": 134036212, "Sledgehammer": 538707842, "Walking on Sunshine": 3166724, "Eye of the Tiger": 576431, "September": 487484142, "Sweet Child o' Mine": 518458172, "Owner of a Lonely Heart": 3613215, "Footloose": 134012978, "Danger Zone": 7675051, "When Doves Cry": 2806039672, "Kiss": 664178, "Ghostbusters": 969252, "Material Girl": 723861, "Blue Monday": 706051, "Just Like Heaven": 14618872, "Video Killed the Radio Star": 4255660, "Mr. Blue Sky": 112662184, "Rosanna": 1079628, "Kids in America": 2891799832, "99 Luftballons": 3786206112, "Der Kommissar": 759427242, "The Safety Dance": 3244965261, "Smooth Operator": 10686127, "I Wanna Dance with Somebody": 75981528, "Never Gonna Give You Up": 3786363472, "You Spin Me Round (Like a Record)": 1248696682, "Gloria": 675801, "Uptown Girl": 1025659, "Ride Like the Wind": 3727364432, "What a Fool Believes": 4688887, "Electric Avenue": 2542092631, "Mad World": 1090633, "Hotel California": 426703682, "Relax": 479307582, "Just Can't Get Enough": 68513610, "Separate Ways (Worlds Apart)": 625904, "Jump": 97098410, "Ain't Nobody": 776220, "I Ran (So Far Away)": 3867266271, "Our House": 130399608, "Rich Girl": 569548, "Kiss on My List": 545936, "Private Eyes": 13165885, "I Can't Go for That (No Can Do)": 569559, "Out of Touch": 2344630295, "Sara Smile": 2311289, "She's Gone": 4288127, "ABC": 920082, "I Want You Back": 4188287, "I'll Be There": 4188290, "The Love You Save": 920084, "Dancing Machine": 4188301, "Rock with You": 15586286, "Don't Stop 'Til You Get Enough": 15586296, "One More Time": 3135553, "Get Lucky": 66609426, "Around the World": 3129775, "Harder, Better, Faster, Stronger": 3135556, "Digital Love": 3135555, "Instant Crush": 67238732, "Lose Yourself to Dance": 67238733, "Superstition": 596034702, "Sir Duke": 538709322, "Le Freak": 72060062, "Stayin' Alive": 139138743, "I Will Survive": 975366, "Go Your Own Way": 63480990, "Dreams": 63480987, "More Than a Feeling": 84340025, "Bohemian Rhapsody": 4091937401, "Another One Bites the Dust": 4092324041, "Purple Rain": 374283061, "Born in the U.S.A.": 15586213, "Dancing in the Dark": 15586246, "Thriller": 555639, "Faith": 8146779, "Take My Breath Away": 7675055, "Head over Heels": 424565892, "Wouldn't It Be Good": 1174769, "Big in Japan": 698260};
+const SONG=pick(SONGS,1984),GAME=pick(GAMES.filter(g=>OWN.includes(g.n)),2008);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+$('meta').textContent=`No. ${num} · ${today.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}`;
+
+// ---------- state ----------
+const KEY='mikedle-'+day;
+let st={song:[],geo:[],game:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+if(typeof st.hard!=='boolean'){let p=false;try{p=localStorage.getItem('mikedle-hard')==='1'}catch(e){}st.hard=p}
+let geoOn=true;try{geoOn=localStorage.getItem('mikedle-geo')!=='0'}catch(e){}
+const ROUNDS=()=>geoOn?['song','geo','game']:['song','game'];
+const started=()=>st.song.length+st.geo.length+st.game.length>0;
+const SUB={
+ song:["Hit play to hear the start of the clip. Every miss or skip plays more of it: 1, 2, 4, 7, 11, 16, 22, then 30 seconds. Each guess is also compared with the answer on year, genre, where the artist is from, and artist. An emoji clue unlocks after 3 misses, and the artist after 6.",
+  "Hard mode: just the clip. Every miss or skip plays more of it: 1, 2, 4, 7, 11, 16, 22, then 30 seconds. Wrong guesses don't tell you anything, and there are no emoji or artist clues."],
+ geo:["One multi-step problem a day. You get 5 tries, and each miss tells you whether you're too high or too low. A hint on how to solve it unlocks after 2 misses.",
+  "Hard mode: one multi-step problem, 5 tries, and a miss only tells you it's wrong. No too high or too low, and no hint."],
+ game:["A game from Mike's own shelf. You get 8 guesses, each compared with the answer on year, designer, player count, main mechanic, and theme. A description unlocks after 4 misses.",
+  "Hard mode: a game from Mike's own shelf. Guesses only light up green where something matches exactly. No arrows, no close matches, and no theme or description clues."]};
+function hardUI(){const on=st.hard,lk=started();
+  $('geo-tg').setAttribute('aria-checked',geoOn);$('geo-s').textContent=geoOn?'On':'Off';
+  tabs.forEach(b=>{if(b.dataset.r==='geo')b.hidden=!geoOn});$('tabs').classList.toggle('two',!geoOn);
+  if(!geoOn&&!$('p-geo').hidden)show('song');
+  $('hard').setAttribute('aria-checked',on);$('hard-s').textContent=on?'On':'Off';$('hard').disabled=lk;
+  $('hard-n').hidden=!lk;$('hard-n').textContent=`${on?'Hard':'Normal'} mode is locked in for today. You can switch tomorrow.`;
+  for(const k of ['song','geo','game'])$(k+'-sub').textContent=SUB[k][on?1:0];
+  $('song-lg').hidden=on;document.querySelectorAll('#game-lg span:not(:first-child)').forEach(s=>s.hidden=on)}
+
+// ---------- tabs ----------
+const tabs=[...document.querySelectorAll('#tabs button')];
+const show=r=>{tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.r===r));['song','geo','game'].forEach(k=>$('p-'+k).hidden=k!==r)};
+tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.r)));
+
+// ---------- autocomplete ----------
+function auto(inp,box,items,label,sub,onPick){
+  let hits=[],sel=0;
+  const draw=()=>{box.innerHTML=hits.map((h,i)=>`<li role="option" data-i="${i}" aria-selected="${i===sel}">${esc(label(h))}${sub?` <small>${esc(sub(h))}</small>`:''}</li>`).join('');box.hidden=!hits.length};
+  const nm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
+  inp.addEventListener('input',()=>{const q=nm(inp.value);sel=0;hits=q?items().filter(h=>nm(label(h)+' '+(sub?sub(h):'')).includes(q)).slice(0,8):[];draw()});
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='ArrowDown'){sel=Math.min(sel+1,hits.length-1);draw();e.preventDefault()}
+    else if(e.key==='ArrowUp'){sel=Math.max(sel-1,0);draw();e.preventDefault()}
+    else if(e.key==='Enter'){e.preventDefault();if(hits[sel]){onPick(hits[sel]);inp.value='';hits=[];draw()}}
+    else if(e.key==='Escape'){hits=[];draw()}
+  });
+  box.addEventListener('mousedown',e=>{const li=e.target.closest('li');if(li){e.preventDefault();onPick(hits[+li.dataset.i]);inp.value='';hits=[];draw();inp.focus()}});
+  inp.addEventListener('blur',()=>setTimeout(()=>{box.hidden=true},120));
+  return()=>{if(hits[sel]){onPick(hits[sel]);inp.value='';hits=[];draw()}};
+}
+const yr=(g,a)=>g===a?['ok',g]:[Math.abs(g-a)<=3?'y':'',g+(a>g?' ↑':' ↓')];
+
+// ---------- song round ----------
+const MAXS=8;
+function songDone(){const g=st.song;return g.includes(SONG.t+'|'+SONG.a)?'win':g.length>=MAXS?'lose':''}
+const CLIP=[1,2,4,7,11,16,22,30];
+function renderSong(anim){
+  const g=st.song.map(k=>k==='skip'?{skip:1}:SONGS.find(s=>s.t+'|'+s.a===k)).filter(Boolean);
+  if(st.hard){const r=g.map((s,i)=>`<li class="${anim&&i===g.length-1?'flip':''}"><b>${s.skip?'Skipped':esc(s.t)}</b><span>${s.skip?'':s===SONG?'Correct!':'Not it'}</span></li>`).join('');$('song-g').innerHTML=r?`<ul class="tries">${r}</ul>`:''}
+  const rows=st.hard?'':g.map((s,i)=>{if(s.skip)return`<div class="g"><div>Skipped</div><div></div><div></div><div></div><div></div></div>`;const y=yr(s.y,SONG.y);const c=(ok,v)=>`<div class="${ok?'ok':''}">${esc(v)}</div>`;
+    return`<div class="g${anim&&i===g.length-1?' flip':''}"><div class="${s===SONG?'ok':''}">${esc(s.t)}</div><div class="${y[0]}">${esc(y[1])}</div>${c(s.g===SONG.g,s.g)}${c(s.c===SONG.c,s.c)}${c(s.a===SONG.a,s.a)}</div>`}).join('');
+  if(!st.hard)$('song-g').innerHTML=g.length?`<div class="g head"><div>Song</div><div>Year</div><div>Genre</div><div>From</div><div>Artist</div></div>`+rows:'';
+  const d=songDone(),miss=g.length-(d==='win'?1:0);
+  let h='';
+  if((!st.hard&&miss>=3)||d)h+=`<div class="hint"><b>Emoji clue</b><span class="emoji">${SONG.e}</span></div>`;
+  if(!st.hard&&(miss>=6||d))h+=`<div class="hint"><b>Artist</b>${esc(SONG.a)}</div>`;
+  $('song-h').innerHTML=h;
+  $('song-c').textContent=d?'':`Guess ${g.length+1} of ${MAXS}`;
+  $('song-in').hidden=!!d;
+  const link=`https://open.spotify.com/search/${encodeURIComponent(SONG.t+' '+SONG.a)}`;
+  plDraw();
+  $('song-r').innerHTML=d?`<div class="result ${d==='lose'?'lose':''}"><h3>${d==='win'?`Got it in ${g.length}!`:'Out of guesses'}</h3>${d==='win'?'':'The song was '}<b>${esc(SONG.t)}</b> by ${esc(SONG.a)} (${SONG.y}). <a href="${link}" target="_blank" rel="noopener">Play it on Spotify</a>${pl.ok?' Hit play above to hear the whole preview.':''}</div>`:'';
+  status();
+}
+const songGo=auto($('song-q'),$('song-s'),()=>SONGS.filter(s=>!st.song.includes(s.t+'|'+s.a)),s=>s.t,s=>s.a,s=>{if(songDone())return;st.song.push(s.t+'|'+s.a);save();renderSong(true)});
+$('song-go').addEventListener('click',songGo);
+
+
+// ---------- audio player ----------
+const pl={ok:false,au:new Audio(),stop:0,raf:0};
+pl.au.preload='auto';
+const clipLen=()=>songDone()?30:CLIP[Math.min(st.song.length,CLIP.length-1)];
+function plDraw(){const L=clipLen();$('pl-seg').style.width=(L/30*100)+'%';$('pl-l').textContent=L+'s';
+  $('pl-t').innerHTML=CLIP.slice(0,-1).map(s=>`<i style="left:${s/30*100}%"></i>`).join('');
+  $('song-skip').textContent=st.song.length<MAXS-1?`Skip (+${CLIP[Math.min(st.song.length+1,CLIP.length-1)]-CLIP[st.song.length]}s)`:'Give up';}
+function plTick(){const t=pl.au.currentTime;$('pl-f').style.width=Math.min(t/30*100,100)+'%';if(t>=pl.stop||pl.au.paused){plHalt();return}pl.raf=requestAnimationFrame(plTick)}
+function plHalt(){pl.au.pause();cancelAnimationFrame(pl.raf);$('pl-i').setAttribute('d','M7 4l13 8-13 8z');$('pl-f').style.width='0'}
+$('pl-b').addEventListener('click',async()=>{if(!pl.ok)return;if(!pl.au.paused){plHalt();return}
+  pl.stop=clipLen();pl.au.currentTime=0;try{await pl.au.play()}catch(e){$('pl-msg').textContent="The browser blocked playback. Tap play again.";return}
+  $('pl-i').setAttribute('d','M6 4h4v16H6zM14 4h4v16h-4z');pl.raf=requestAnimationFrame(plTick)});
+$('song-skip').addEventListener('click',()=>{if(songDone())return;plHalt();st.song.push('skip');save();renderSong(true)});
+(function load(){const id=DZ[SONG.t];$('pl-b').disabled=true;
+  const fail=()=>{$('pl').hidden=true;$('pl-msg').textContent="The audio clip couldn't load here, so this round uses clues only. It plays on the hosted version of ME AND MIKEDLE.";};
+  if(!id){fail();return}
+  $('pl-msg').textContent='Loading the clip…';
+  window.__mk=d=>{if(!d||!d.preview){fail();return}pl.au.src=d.preview;pl.ok=true;$('pl-b').disabled=false;$('pl-msg').textContent=''};
+  const s=document.createElement('script');s.src=`https://api.deezer.com/track/${id}?output=jsonp&callback=__mk`;s.onerror=fail;document.body.appendChild(s);
+  setTimeout(()=>{if(!pl.ok&&!$('pl').hidden)fail()},8000);
+})();
+
+// ---------- geometry ----------
+const gr=rng(day*7919+31);
+const ri=(a,b)=>a+Math.floor(gr()*(b-a+1));
+const ch=a=>a[Math.floor(gr()*a.length)];
+const T=(x,y,t,c)=>`<text x="${x}" y="${y}" text-anchor="middle"${c?` class="x"`:''}>${t}</text>`;
+const V=(b)=>`<svg viewBox="0 0 320 230" role="img" aria-label="Geometry figure">${b}</svg>`;
+const fx=(a,b)=>`${a===1?'':a}x${b?` ${b<0?'−':'+'} ${Math.abs(b)}`:''}`;
+const GEN=[
+()=>{let x,a1,b1,a2,b2,a3,b3,A1,A2;for(let k=0;k<80;k++){x=ri(8,22);a1=ri(2,4);b1=ri(-12,20);a2=ri(1,3);b2=ri(-5,30);a3=a1+a2+ri(1,2);b3=(a1+a2-a3)*x+b1+b2;A1=a1*x+b1;A2=a2*x+b2;if(A1>=25&&A2>=25&&A1+A2<=165)break}
+ return{t:'Exterior angle algebra',h:'An exterior angle of a triangle equals the sum of the two remote interior angles. Set the exterior expression equal to the sum of the other two, solve for x, then plug x back in.',p:`In the triangle, the two remote interior angles are (${fx(a1,b1)})° and (${fx(a2,b2)})°. The exterior angle is (${fx(a3,b3)})°. Find the measure of the exterior angle, in degrees.`,a:A1+A2,dp:0,
+ svg:V(`<path class="s" d="M40 190 L210 190 L120 40 Z"/><line class="d" x1="210" y1="190" x2="300" y2="190"/>${T(80,180,fx(a1,b1))}${T(122,82,fx(a2,b2))}${T(258,178,fx(a3,b3),1)}`)}},
+()=>{const n=ch([8,9,10,12,15,18,20,24,30,36]);const P=(i)=>{const t=-Math.PI/2+i*2*Math.PI/n;return[160+92*Math.cos(t),118+92*Math.sin(t)]};const pts=[...Array(n)].map((_,i)=>P(i).map(v=>v.toFixed(1)).join(',')).join(' ');const[a,b,c]=[P(0),P(Math.floor(n/3)),P(Math.floor(n/2))];
+ return{t:'Polygon diagonals',h:'Each exterior angle is 180° minus the interior angle, and the exterior angles add up to 360°, so n = 360 ÷ (180 − interior). Then the number of diagonals is n(n − 3) ÷ 2.',p:`Each interior angle of a regular polygon measures ${180*(n-2)/n}°. How many diagonals does the polygon have?`,a:n*(n-3)/2,dp:0,
+ svg:V(`<polygon class="f" points="${pts}"/><path class="d" d="M${a[0]} ${a[1]} L${b[0]} ${b[1]} M${a[0]} ${a[1]} L${c[0]} ${c[1]}"/>`)}},
+()=>{const inside=gr()<.5;const a=2*ri(40,85),b=2*ri(12,Math.min(38,a/2-8));
+ return inside?{t:'Intersecting chords',h:'When two chords cross inside a circle, the angle is half the sum of the two intercepted arcs.',p:`Two chords intersect inside a circle. The arcs intercepted by the angle <i>x</i> and its vertical angle measure ${a}° and ${b}°. Find <i>x</i>, in degrees.`,a:(a+b)/2,dp:0,
+  svg:V(`<circle class="s" cx="160" cy="115" r="95"/><path class="s" d="M78 68 L236 172 M100 188 L222 42"/>${T(184,124,'x',1)}${T(286,118,a+'°')}${T(34,118,b+'°')}`)}
+ :{t:'Secant angles',h:'When two secants meet outside a circle, the angle is half the difference of the far arc and the near arc.',p:`Two secants are drawn to a circle from a point outside it. They intercept a far arc of ${a}° and a near arc of ${b}°. Find the angle <i>x</i> between the secants, in degrees.`,a:(a-b)/2,dp:0,
+  svg:V(`<circle class="s" cx="190" cy="115" r="80"/><path class="s" d="M22 115 L268 70 M22 115 L268 160"/>${T(48,121,'x',1)}${T(296,120,a+'°')}${T(124,120,b+'°')}`)}},
+()=>{const s=ri(3,12);return{t:'Shaded lens',h:'The two quarter circles together cover the whole square plus the lens one extra time. So lens = 2 × (¼πs²) − s².',p:`In a square with side ${s}, quarter circles are drawn from two opposite corners, each with radius ${s}. Find the area <i>x</i> of the shaded lens where they overlap. Round to the nearest tenth.`,a:s*s*(Math.PI/2-1),dp:1,
+ svg:V(`<rect class="s" x="70" y="20" width="180" height="180"/><path class="f" d="M70 20 A180 180 0 0 1 250 200 A180 180 0 0 1 70 20 Z"/>${T(160,222,s)}${T(160,116,'x',1)}`)}},
+()=>{const[a,b,c,A]=ch([[13,14,15,84],[10,13,13,60],[9,10,17,36],[7,15,20,42],[25,25,14,168],[5,5,6,12],[10,17,21,84],[13,20,21,126]]);const L=Math.max(a,b,c),o=[a,b,c];o.splice(o.indexOf(L),1);
+ return{t:'Altitude from three sides',h:"Find the area with Heron's formula: s = half the perimeter, area = √(s(s − a)(s − b)(s − c)). Then area = ½ × base × height, so height = 2 × area ÷ base.",p:`A triangle has sides ${a}, ${b}, and ${c}. Find the altitude <i>x</i> to the side of length ${L}. Round to the nearest tenth.`,a:2*A/L,dp:1,
+ svg:V(`<path class="f" d="M30 190 L290 190 L110 50 Z"/><line class="d" x1="110" y1="50" x2="110" y2="190"/><path class="s" d="M110 176 L124 176 L124 190"/>${T(200,214,L)}${T(56,116,o[0])}${T(212,112,o[1])}${T(96,130,'x',1)}`)}},
+()=>{const mode=gr()<.5;
+ if(mode){const[e,i,t]=ch([[4,5,6],[2,6,4],[3,9,6],[5,15,10],[8,10,12],[9,7,12],[4,12,8],[1,15,4]]);return{t:'Tangent and secant',h:'Tangent² = outside segment × whole secant, where the whole secant is the outside part plus the inside part.',p:`From a point outside a circle, a tangent and a secant are drawn. The secant's outside segment is ${e} and its part inside the circle is ${i}. Find the length of the tangent <i>x</i>.`,a:t,dp:0,
+  svg:V(`<circle class="s" cx="200" cy="120" r="75"/><path class="s" d="M30 120 L275 120 M30 120 L166.9 52.7"/><circle cx="166.9" cy="52.7" r="3.5" style="fill:var(--ink)"/><circle cx="30" cy="120" r="4" style="fill:var(--ink)"/>${T(78,140,e)}${T(200,140,i)}${T(90,76,'x',1)}`)}}
+ const sets=ch([[[3,12],[4,9],[2,18]],[[4,15],[5,12],[6,10],[3,20]],[[4,18],[6,12],[8,9],[3,24]],[[5,16],[8,10],[4,20]]]);const o=order(sets.length,ri(1,999));const[p1,p2]=[sets[o[0]],sets[o[1]]];
+ return{t:'Two secants',h:'Outside segment × whole secant is the same for both secants. Use the first secant to find that product, solve for the second whole length, then subtract its outside part.',p:`Two secants are drawn to a circle from the same outside point. One has outside segment ${p1[0]} and total length ${p1[1]}. The other has outside segment ${p2[0]}. Find the part <i>x</i> of the second secant that lies inside the circle.`,a:p2[1]-p2[0],dp:0,
+  svg:V(`<circle class="s" cx="200" cy="115" r="78"/><path class="s" d="M24 115 L276 80 M24 115 L276 160"/>${T(70,92,p1[0])}${T(200,72,'total '+p1[1])}${T(70,152,p2[0])}${T(204,168,'x',1)}`)}},
+()=>{const r=ri(4,12),t=ch([60,90,120,150]);const e=t*Math.PI/180;const p=a=>[160+90*Math.cos(a),118+90*Math.sin(a)];const s0=-Math.PI/2-e/2,[x1,y1]=p(s0),[x2,y2]=p(s0+e);
+ return{t:'Circular segment',h:'Segment = sector − triangle. The sector is (θ ÷ 360) × πr², and the triangle made by the two radii is ½r² × sin θ.',p:`A chord cuts off a ${t}° arc in a circle of radius ${r}. Find the area <i>x</i> of the shaded segment between the chord and the arc. Round to the nearest tenth.`,a:r*r/2*(e-Math.sin(e)),dp:1,
+ svg:V(`<circle class="s" cx="160" cy="118" r="90"/><path class="f" d="M${x1.toFixed(1)} ${y1.toFixed(1)} A90 90 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z"/><path class="d" d="M${x1.toFixed(1)} ${y1.toFixed(1)} L160 118 L${x2.toFixed(1)} ${y2.toFixed(1)}"/>${T(160,150,t+'°')}${T(196,170,r)}`)}},
+()=>{let x,a1,a2,b1,b2,v,sup;for(let k=0;k<80;k++){x=ri(8,30);a1=ri(2,5);a2=a1+ri(1,3);sup=gr()<.5;b1=ri(-20,40);v=a1*x+b1;b2=sup?180-v-a2*x:v-a2*x;const v2=a2*x+b2;if(v>25&&v<155&&v2>25&&v2<155&&v!==90)break}
+ return{t:'Parallel lines',h:sup?'Same-side interior angles add to 180°. Add the two expressions, set the sum equal to 180, solve for x, then plug x into the marked angle.':'Alternate interior angles are equal. Set the two expressions equal, solve for x, then plug x into the marked angle.',p:`Two parallel lines are cut by a transversal. The marked angles are ${sup?'same-side interior angles':'alternate interior angles'}. Find the measure of the angle marked (${fx(a1,b1)})°, in degrees.`,a:v,dp:0,
+ svg:V(`<line class="s" x1="20" y1="70" x2="300" y2="70"/><line class="s" x1="20" y1="165" x2="300" y2="165"/><line class="s" x1="100" y1="215" x2="220" y2="15"/>${T(150,92,fx(a1,b1))}${sup?T(222,158,fx(a2,b2)):T(105,155,fx(a2,b2))}<text x="290" y="62">▸</text><text x="290" y="157">▸</text>`)}},
+()=>{const[r,h,l]=ch([[3,4,5],[5,12,13],[6,8,10],[8,15,17],[9,12,15],[7,24,25],[8,6,10],[12,5,13]]);return{t:'Cone volume',h:'The radius, height and slant height make a right triangle. Use the Pythagorean theorem to find the height, then V = ⅓πr²h.',p:`A cone has base radius ${r} and slant height ${l}. Find its volume <i>x</i>. Round to the nearest tenth.`,a:Math.PI*r*r*h/3,dp:1,
+ svg:V(`<path class="f" d="M70 180 L160 30 L250 180"/><ellipse class="f" cx="160" cy="180" rx="90" ry="24"/><path class="s" d="M70 180 L160 30 L250 180"/><line class="d" x1="160" y1="30" x2="160" y2="180"/><line class="d" x1="160" y1="180" x2="250" y2="180"/>${T(205,174,r)}${T(222,100,l)}`)}},
+()=>{const[a,b,c,A]=ch([[13,14,15,84],[5,5,6,12],[10,13,13,60],[9,10,17,36],[7,15,20,42],[25,25,14,168],[13,20,21,126]]);return{t:'Inscribed circle',h:"The inradius is r = area ÷ s, where s is half the perimeter. Find the area with Heron's formula: √(s(s − a)(s − b)(s − c)).",p:`A circle is inscribed in a triangle with sides ${a}, ${b}, and ${c}. Find its radius <i>x</i>. Round to the nearest tenth.`,a:A/((a+b+c)/2),dp:1,
+ svg:V(`<path class="s" d="M30 200 L290 200 L120 30 Z"/><circle class="f" cx="140" cy="140" r="58" style="fill-opacity:.85"/><line class="d" x1="140" y1="140" x2="140" y2="200"/>${T(160,222,c)}${T(58,112,a)}${T(222,108,b)}${T(152,176,'x',1)}`)}},
+()=>{const[p,q]=ch([[4,9],[2,8],[3,12],[4,16],[9,16],[5,20],[1,9],[16,9],[3,27]]);const leg=gr()<.5;
+ return{t:'Right triangle altitude',h:leg?'Each leg is the geometric mean of the whole hypotenuse and the segment next to it: leg = √(segment × hypotenuse).':'The altitude to the hypotenuse is the geometric mean of the two segments: h = √(p × q).',p:leg?`The altitude to the hypotenuse of a right triangle splits the hypotenuse into segments ${p} and ${q}. Find the leg <i>x</i> next to the segment of length ${p}. Round to the nearest tenth.`:`The altitude to the hypotenuse of a right triangle splits the hypotenuse into segments ${p} and ${q}. Find the length of the altitude <i>x</i>.`,a:leg?Math.sqrt(p*(p+q)):Math.sqrt(p*q),dp:leg?1:0,
+ svg:V(`<path class="s" d="M30 190 L290 190 L110 50 Z"/><line class="d" x1="110" y1="50" x2="110" y2="190"/><path class="s" d="M110 176 L124 176 L124 190 M98 59 L109 73 L123 62"/>${T(70,212,p)}${T(200,212,q)}${leg?T(58,114,'x',1):T(98,130,'x',1)}`)}},
+()=>{let P,A;for(let k=0;k<80;k++){P=[[ri(0,3),ri(0,4)],[ri(6,10),ri(0,5)],[ri(2,9),ri(6,10)]];A=Math.abs(P[0][0]*(P[1][1]-P[2][1])+P[1][0]*(P[2][1]-P[0][1])+P[2][0]*(P[0][1]-P[1][1]))/2;if(A>=12)break}
+ const X=v=>30+v*24,Y=v=>205-v*19;let grid='';for(let i=0;i<=10;i++)grid+=`<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(10)}" style="stroke:var(--line)"/><line x1="${X(0)}" y1="${Y(i)}" x2="${X(10)}" y2="${Y(i)}" style="stroke:var(--line)"/>`;
+ return{t:'Coordinate area',h:'Use the shoelace formula: area = ½|x₁(y₂ − y₃) + x₂(y₃ − y₁) + x₃(y₁ − y₂)|. You can also draw a rectangle around the triangle and subtract the three corner triangles.',p:`Find the area <i>x</i> of the triangle with vertices (${P.map(p=>p.join(', ')).join('), (')}).`,a:A,dp:1,
+ svg:V(`${grid}<polygon class="f" points="${P.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>${P.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" style="fill:var(--ink)"/>`).join('')}`)}},
+()=>{const r=ri(3,12);return{t:'Inscribed triangle',h:'An equilateral triangle inscribed in a circle of radius r has side r√3. Then its area is (√3 ÷ 4) × side².',p:`An equilateral triangle is inscribed in a circle of radius ${r}. Find the area <i>x</i> of the triangle. Round to the nearest tenth.`,a:3*Math.sqrt(3)/4*r*r,dp:1,
+ svg:V(`<circle class="s" cx="160" cy="125" r="95"/><polygon class="f" points="160,30 242.3,172.5 77.7,172.5"/><line class="d" x1="160" y1="125" x2="242.3" y2="172.5"/><circle cx="160" cy="125" r="3.5" style="fill:var(--ink)"/>${T(212,140,r)}`)}},
+()=>{const k=ri(1,3),b1=ri(4,12),b2=b1+6*k;return{t:'Trapezoid area',h:'Drop heights from the ends of the short base. Each leftover piece of the long base is (long − short) ÷ 2, so the Pythagorean theorem gives the height. Then area = ½(b₁ + b₂) × h.',p:`An isosceles trapezoid has bases ${b1} and ${b2}, and each leg is ${5*k}. Find its area <i>x</i>.`,a:(b1+b2)/2*4*k,dp:0,
+ svg:V(`<path class="f" d="M30 190 L290 190 L225 60 L95 60 Z"/><line class="d" x1="95" y1="60" x2="95" y2="190"/>${T(160,52,b1)}${T(160,212,b2)}${T(48,128,5*k)}${T(272,128,5*k)}`)}}
+];
+const G=GEN[order(GEN.length,4242+Math.floor(day/GEN.length)*31)[day%GEN.length]]();
+const fmt=v=>Number.isInteger(Math.round(v*1e6)/1e6)?String(Math.round(v)):(+v).toFixed(G.dp||1);
+$('geo-t').textContent=G.t;$('geo-p').innerHTML=G.p;$('geo-f').innerHTML=G.svg+'<p class="nts">Not drawn to scale</p>';
+const MAXG=5,tol=G.dp?0.051:0.01;
+const geoDone=()=>st.geo.some(v=>Math.abs(v-G.a)<=tol)?'win':st.geo.length>=MAXG?'lose':'';
+function renderGeo(){
+  $('geo-l').innerHTML=st.geo.map(v=>{const ok=Math.abs(v-G.a)<=tol,close=!st.hard&&!ok&&Math.abs(v-G.a)<=Math.max(.05*Math.abs(G.a),.5);
+    return`<li class="${close?'hot':''}"><b>${esc(v)}</b><span>${ok?'Correct!':st.hard?'Not it':(v>G.a?'Too high':'Too low')+(close?', very close':'')}</span></li>`}).join('');
+  const d=geoDone();$('geo-in').hidden=!!d;
+  const miss=st.geo.filter(v=>Math.abs(v-G.a)>tol).length;
+  $('geo-h').innerHTML=(!st.hard&&miss>=2)||d?`<div class="hint"><b>How to solve it</b>${esc(G.h)}</div>`:'';
+  $('geo-r').innerHTML=d?`<div class="result ${d==='lose'?'lose':''}"><h3>${d==='win'?`Solved in ${st.geo.length}!`:'Out of tries'}</h3>The answer is <b>${fmt(G.a)}</b>.</div>`:`<p class="count">Try ${st.geo.length+1} of ${MAXG}</p>`;
+  status();
+}
+$('geo-in').addEventListener('submit',e=>{e.preventDefault();const v=parseFloat($('geo-q').value.replace(/[^\d.\-]/g,''));if(isNaN(v)||geoDone())return;st.geo.push(v);$('geo-q').value='';save();renderGeo()});
+
+// ---------- board game round ----------
+const MAXB=8;
+const gameDone=()=>st.game.includes(GAME.n)?'win':st.game.length>=MAXB?'lose':'';
+function renderGame(anim){
+  const g=st.game.map(n=>GAMES.find(x=>x.n===n)).filter(Boolean);
+  const rows=g.map((x,i)=>{const y=st.hard?[x.y===GAME.y?'ok':'',x.y]:yr(x.y,GAME.y);
+    const dz=x.d.join(', '),dm=x.d.join()===GAME.d.join()?'ok':!st.hard&&x.d.some(n=>GAME.d.includes(n))?'y':'';
+    const pl=x.mn===GAME.mn&&x.mx===GAME.mx?'ok':(!st.hard&&x.mn<=GAME.mx&&GAME.mn<=x.mx?'y':'');
+    return`<div class="g${anim&&i===g.length-1?' flip':''}"><div class="${x===GAME?'ok':''}">${esc(x.n)}</div><div class="${y[0]}">${esc(y[1])}</div><div class="${dm}">${esc(dz)}</div><div class="${pl}">${x.mn===x.mx?x.mn:x.mn+'–'+x.mx}</div><div class="${x.m===GAME.m?'ok':''}">${esc(x.m)}</div></div>`}).join('');
+  $('game-g').innerHTML=g.length?`<div class="g head"><div>Game</div><div>Year</div><div>Designer</div><div>Players</div><div>Mechanic</div></div>`+rows:'';
+  const d=gameDone(),miss=g.length-(d==='win'?1:0);
+  let h='';
+  if((!st.hard&&miss>=2)||d)h+=`<div class="hint"><b>Theme</b>${esc(GAME.t)}</div>`;
+  if((!st.hard&&miss>=4)||d)h+=`<div class="hint"><b>Description</b>${esc(GAME.b)}</div>`;
+  $('game-h').innerHTML=h;
+  $('game-c').textContent=d?'':`Guess ${g.length+1} of ${MAXB}`;
+  $('game-in').hidden=!!d;
+  const link=`https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q=${encodeURIComponent(GAME.n)}`;
+  $('game-r').innerHTML=d?`<div class="result ${d==='lose'?'lose':''}"><h3>${d==='win'?`Got it in ${g.length}!`:'Out of guesses'}</h3>${d==='win'?'':'The game was '}<b>${esc(GAME.n)}</b> (${GAME.y}) by ${esc(GAME.d.join(', '))}. <a href="${link}" target="_blank" rel="noopener">See it on BoardGameGeek</a></div>`:'';
+  status();
+}
+const gameGo=auto($('game-q'),$('game-s'),()=>GAMES.filter(x=>!st.game.includes(x.n)),x=>x.n,null,x=>{if(gameDone())return;st.game.push(x.n);save();renderGame(true)});
+$('game-go').addEventListener('click',gameGo);
+
+// ---------- status + share ----------
+function status(){
+  hardUI();
+  const r={song:songDone(),geo:geoDone(),game:gameDone()};
+  const n={song:st.song.length,geo:st.geo.length,game:st.game.length},mx={song:MAXS,geo:MAXG,game:MAXB};
+  tabs.forEach(b=>{const k=b.dataset.r,s=b.querySelector('small');b.classList.toggle('done',r[k]==='win');b.classList.toggle('fail',r[k]==='lose');
+    s.textContent=r[k]==='win'?`Solved ${n[k]}/${mx[k]}`:r[k]==='lose'?'Missed it':n[k]?`${n[k]}/${mx[k]} used`:({song:'Guess the hit',geo:'Find the value',game:'Name the game'})[k]});
+  const all=ROUNDS().every(k=>r[k]);$('share').hidden=!all;
+  if(all&&!st.seen){st.seen=true;save();setTimeout(openRes,700)}
+}
+// ---------- results screen ----------
+const SITE_URL='';// optional: paste the site's address here to override the automatic link
+const site=()=>SITE_URL||(/^https?:$/.test(location.protocol)&&!/claude|anthropic|usercontent/.test(location.hostname)?location.origin+location.pathname:'');
+function shareText(){
+  const r={song:songDone(),geo:geoDone(),game:gameDone()},n={song:st.song.length,geo:st.geo.length,game:st.game.length},mx={song:MAXS,geo:MAXG,game:MAXB};
+  const sq=k=>r[k]==='win'?`${n[k]}/${mx[k]}`:`X/${mx[k]}`;
+  const bar=k=>(st[k]).map((g,i)=>i===n[k]-1&&r[k]==='win'?'🟩':g==='skip'?'⬛':'🟥').join('');
+  const u=site();
+  const ic={song:'🎵',geo:'📐',game:'🎲'};
+  return `ME AND MIKEDLE No. ${num}${st.hard?' (Hard mode)':''}\n`+ROUNDS().map(k=>`${ic[k]} ${sq(k)} ${bar(k)}`).join('\n')+(u?'\n'+u:'');
+}
+let tick=0;
+function openRes(){
+  const r={song:songDone(),geo:geoDone(),game:gameDone()},n={song:st.song.length,geo:st.geo.length,game:st.game.length},mx={song:MAXS,geo:MAXG,game:MAXB};
+  const R=ROUNDS(),tot=R.length,wins=R.filter(k=>r[k]==='win').length;
+  $('res-h').textContent=wins===tot?'Clean sweep!':wins===0?'Tough day':tot===3&&wins===2?'Nice work!':`One for ${tot===3?'three':'two'}`;
+  $('res-sub').textContent=`ME AND MIKEDLE No. ${num}${st.hard?' · Hard mode':''} · ${today.toLocaleDateString(undefined,{month:'long',day:'numeric'})}`;
+  const row=(k,label,ans)=>`<div class="rr"><b>${label}</b><span class="v ${r[k]==='win'?'w':'l'}">${r[k]==='win'?n[k]+'/'+mx[k]:'X'}</span><span>${ans}</span></div>`;
+  $('res-rows').innerHTML=row('song','Song',`<strong>${esc(SONG.t)}</strong> by ${esc(SONG.a)}`)+(geoOn?row('geo','Geometry · '+esc(G.t),`Answer: <strong>${esc(fmt(G.a))}</strong>`):'')+row('game','Board game',`<strong>${esc(GAME.n)}</strong> (${GAME.y})`);
+  $('res-t').textContent=shareText();
+  $('res-share').hidden=!navigator.share;
+  $('res').hidden=false;$('res-x').focus();
+  const cd=()=>{const t=new Date(),m=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1)-t;const hh=Math.floor(m/36e5),mm=Math.floor(m/6e4)%60,ss=Math.floor(m/1e3)%60;$('res-next').textContent=`Next ME AND MIKEDLE in ${hh}h ${String(mm).padStart(2,'0')}m ${String(ss).padStart(2,'0')}s`};
+  cd();clearInterval(tick);tick=setInterval(cd,1000);
+}
+const closeRes=()=>{$('res').hidden=true;clearInterval(tick)};
+$('res-x').addEventListener('click',closeRes);
+$('res').addEventListener('click',e=>{if(e.target===$('res'))closeRes()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('res').hidden)closeRes()});
+$('res-open').addEventListener('click',openRes);
+$('res-copy').addEventListener('click',async()=>{const b=$('res-copy');
+  try{await navigator.clipboard.writeText(shareText());b.textContent='Copied!'}
+  catch(e){const s=getSelection(),rg=document.createRange();rg.selectNodeContents($('res-t'));s.removeAllRanges();s.addRange(rg);b.textContent='Text selected: copy it'}
+  setTimeout(()=>b.textContent='Copy results',2500)});
+$('res-share').addEventListener('click',async()=>{try{await navigator.share({text:shareText()})}catch(e){}});
+
+$('geo-tg').addEventListener('click',()=>{geoOn=!geoOn;try{localStorage.setItem('mikedle-geo',geoOn?'1':'0')}catch(e){}status()});
+$('hard').addEventListener('click',()=>{if(started())return;st.hard=!st.hard;try{localStorage.setItem('mikedle-hard',st.hard?'1':'0')}catch(e){}renderSong();renderGeo();renderGame()});
+renderSong();renderGeo();renderGame();
+const next=ROUNDS().find(k=>!({song:songDone,geo:geoDone,game:gameDone})[k]());show(next||'song');
+}
+</script>
+</body>
+</html>
