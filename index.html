@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ME AND MIKEDLE</title>
-<meta name="claude:search" content="A daily three-round puzzle game in the style of Wordle, with an optional hard mode that turns off clues. Each day players guess a classic late-70s and 80s hit song, solve a geometry problem, and guess a hobby board game from comparison clues like year, designer and mechanic. Georgia red, black and white game-box look with a shareable emoji score.">
+<meta name="claude:search" content="A daily three-round puzzle game in the style of Wordle, with an optional hard mode that turns off clues. Each day players guess a classic late-70s and 80s hit song, solve a geometry, algebra, or calculus problem, and guess a hobby board game from comparison clues like year, designer and mechanic. Georgia red, black and white game-box look with a shareable emoji score.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&display=swap" rel="stylesheet">
 <style>
@@ -44,12 +44,12 @@ nav button.done small{color:var(--grn);font-weight:700;opacity:1}
 nav button.fail small{color:var(--mute);font-weight:700;opacity:1}
 </style>
 <header><div class="wrap">
-  <div class="top"><h1>ME AND MIKEDLE</h1><div class="side"><div class="meta" id="meta"></div><div class="tg"><button class="hard" id="geo-tg" role="switch" aria-checked="true">Geometry <b id="geo-s">On</b></button><button class="hard" id="hard" role="switch" aria-checked="false">Hard mode <b id="hard-s">Off</b></button></div></div></div>
+  <div class="top"><h1>ME AND MIKEDLE</h1><div class="side"><div class="meta" id="meta"></div><div class="tg"><button class="hard" id="geo-tg" role="switch" aria-checked="true">Math <b id="geo-s">On</b></button><button class="hard" id="hard" role="switch" aria-checked="false">Hard mode <b id="hard-s">Off</b></button></div></div></div>
   <p class="lock" id="hard-n" hidden></p>
   <div class="devbar" id="devbar" hidden><p>Developer mode: practice puzzles, unlimited. These don't count toward today's game.</p><div class="row"><button class="btn" id="dev-new">New puzzle</button><button class="btn ghost" id="dev-off">Back to today</button></div></div>
   <nav role="tablist" id="tabs">
     <button role="tab" data-r="song" aria-selected="true">Mike Classic<small>Guess the hit</small></button>
-    <button role="tab" data-r="geo" aria-selected="false">Geometry<small>Find the value</small></button>
+    <button role="tab" data-r="geo" aria-selected="false">Math<small>Find the value</small></button>
     <button role="tab" data-r="game" aria-selected="false">Board game<small>Name the game</small></button>
   </nav>
 </div></header>
@@ -127,6 +127,10 @@ h2{font:400 26px/1.1 Bungee,system-ui;margin:0 0 6px}
 .fig svg .s{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
 .fig svg .f{fill:var(--tint);stroke:var(--ink);stroke-width:2.5}
 .fig svg .d{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4;fill:none}
+.fig .eq{min-height:200px;display:grid;place-content:center;gap:14px;text-align:center;font:600 clamp(19px,4.2vw,25px)/1.3 "DM Sans",system-ui;overflow-wrap:anywhere}
+.fig .eq sup,.fig .eq sub{font-size:.62em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px}.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 4px 2px}.fr>span:last-child{padding-top:2px}
+.fig svg .ax{stroke:var(--mute);stroke-width:1.5}
 .fig svg text{fill:var(--ink);font:700 15px "DM Sans",system-ui}
 .fig svg .x{fill:var(--uga)}
 .fig .nts{font-size:13px;color:var(--mute);text-align:center;margin:6px 0 0}
@@ -137,14 +141,14 @@ h2{font:400 26px/1.1 Bungee,system-ui;margin:0 0 6px}
 .tries .hot{background:var(--yel);color:#111}
 </style>
 <section class="panel" id="p-geo" role="tabpanel" hidden>
-  <h2>Geometry</h2>
-  <p class="sub" id="geo-sub">One multi-step problem a day. You get 5 tries, and each miss tells you whether you're too high or too low. A hint on how to solve it unlocks after 2 misses.</p>
+  <h2>Math</h2>
+  <p class="sub" id="geo-sub">One problem a day: geometry, algebra, or calculus. You get 5 tries, and each miss tells you whether you're too high or too low. A hint on how to solve it unlocks after 2 misses.</p>
   <div class="geo">
     <div class="fig" id="geo-f"></div>
     <div>
       <span class="tag" id="geo-t"></span>
       <p class="prob" id="geo-p"></p>
-      <form class="row" id="geo-in"><div class="field"><input id="geo-q" inputmode="decimal" placeholder="Your answer" aria-label="Geometry answer" autocomplete="off"></div><button class="btn">Check</button></form>
+      <form class="row" id="geo-in"><div class="field"><input id="geo-q" inputmode="decimal" placeholder="Your answer" aria-label="Math answer" autocomplete="off"></div><button class="btn">Check</button></form>
       <ul class="tries" id="geo-l"></ul>
       <div id="geo-h"></div>
       <div id="geo-r"></div>
@@ -540,8 +544,8 @@ const started=()=>st.song.length+st.geo.length+st.game.length>0;
 const SUB={
  song:["Hit play to hear a sliver of the song, then guess it. Every miss or skip plays more of it: 0.1, 0.5, 1, 2, 4, 7, 11, then 16 seconds. The clip starts from a different spot in the song each day. After 3 misses you get one clue: the year, genre, and where the artist is from.",
   "Hard mode: just the clip, with no clue. Every miss or skip plays more of it: 0.1, 0.5, 1, 2, 4, 7, 11, then 16 seconds, starting from a different spot each day."],
- geo:["One multi-step problem a day. You get 5 tries, and each miss tells you whether you're too high or too low. A hint on how to solve it unlocks after 2 misses.",
-  "Hard mode: one multi-step problem, 5 tries, and a miss only tells you it's wrong. No too high or too low, and no hint."],
+ geo:["One problem a day: geometry, algebra, or calculus. You get 5 tries, and each miss tells you whether you're too high or too low. A hint on how to solve it unlocks after 2 misses.",
+  "Hard mode: one problem (geometry, algebra, or calculus), 5 tries, and a miss only tells you it's wrong. No too high or too low, and no hint."],
  game:["A game from Mike's own shelf. You get 8 guesses, each compared with the answer on year, designer, player count, main mechanic, and theme. A description unlocks after 4 misses.",
   "Hard mode: a game from Mike's own shelf. Guesses only light up green where something matches exactly. No arrows, no close matches, and no theme or description clues."]};
 function hardUI(){const on=st.hard,lk=started();
@@ -664,7 +668,7 @@ const gr=rng(day*7919+31);
 const ri=(a,b)=>a+Math.floor(gr()*(b-a+1));
 const ch=a=>a[Math.floor(gr()*a.length)];
 const T=(x,y,t,c)=>`<text x="${x}" y="${y}" text-anchor="middle"${c?` class="x"`:''}>${t}</text>`;
-const V=(b)=>`<svg viewBox="0 0 320 230" role="img" aria-label="Geometry figure">${b}</svg>`;
+const V=(b)=>`<svg viewBox="0 0 320 230" role="img" aria-label="Math figure">${b}</svg>`;
 const fx=(a,b)=>`${a===1?'':a}x${b?` ${b<0?'−':'+'} ${Math.abs(b)}`:''}`;
 const GEN=[
 ()=>{let x,a1,b1,a2,b2,a3,b3,A1,A2;for(let k=0;k<80;k++){x=ri(8,22);a1=ri(2,4);b1=ri(-12,20);a2=ri(1,3);b2=ri(-5,30);a3=a1+a2+ri(1,2);b3=(a1+a2-a3)*x+b1+b2;A1=a1*x+b1;A2=a2*x+b2;if(A1>=25&&A2>=25&&A1+A2<=165)break}
@@ -711,9 +715,87 @@ const GEN=[
 ()=>{const k=ri(1,3),b1=ri(4,12),b2=b1+6*k;return{t:'Trapezoid area',h:'Drop heights from the ends of the short base. Each leftover piece of the long base is (long − short) ÷ 2, so the Pythagorean theorem gives the height. Then area = ½(b₁ + b₂) × h.',p:`An isosceles trapezoid has bases ${b1} and ${b2}, and each leg is ${5*k}. Find its area <i>x</i>.`,a:(b1+b2)/2*4*k,dp:0,
  svg:V(`<path class="f" d="M30 190 L290 190 L225 60 L95 60 Z"/><line class="d" x1="95" y1="60" x2="95" y2="190"/>${T(160,52,b1)}${T(160,212,b2)}${T(48,128,5*k)}${T(272,128,5*k)}`)}}
 ];
-const G=GEN[order(GEN.length,4242+Math.floor(day/GEN.length)*31)[day%GEN.length]]();
+// ---- helpers for algebra & calculus ----
+const SUP=s=>`<sup>${s}</sup>`;
+const poly=ts=>{let s='';ts.forEach(([c,v])=>{if(!c)return;const a=Math.abs(c),body=(a===1&&v?'':a)+v;s+=s?(c<0?' − ':' + ')+body:(c<0?'−':'')+body});return s||'0'};
+const lin=(a,b)=>poly([[a,'x'],[b,'']]);
+const EQ=ls=>`<div class="eq">${ls.map(l=>`<div>${l}</div>`).join('')}</div>`;
+const FR=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+function P(f,[x0,x1],[y0,y1],o={}){const W=320,H=230,m=16;
+  const X=x=>m+(x-x0)/(x1-x0)*(W-2*m),Y=y=>Math.max(-40,Math.min(H+40,H-m-(y-y0)/(y1-y0)*(H-2*m)));
+  let s='';
+  if(y0<=0&&y1>=0)s+=`<line class="ax" x1="${m}" x2="${W-m}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}"/>`;
+  if(x0<=0&&x1>=0)s+=`<line class="ax" y1="${m}" y2="${H-m}" x1="${X(0).toFixed(1)}" x2="${X(0).toFixed(1)}"/>`;
+  if(o.shade){const[a,b]=o.shade;let d=`M${X(a).toFixed(1)} ${Y(0).toFixed(1)}`;for(let i=0;i<=60;i++){const x=a+(b-a)*i/60;d+=` L${X(x).toFixed(1)} ${Y(f(x)).toFixed(1)}`}s+=`<path class="f" d="${d} L${X(b).toFixed(1)} ${Y(0).toFixed(1)} Z"/>`}
+  let d='';for(let i=0;i<=140;i++){const x=x0+(x1-x0)*i/140;d+=(i?' L':'M')+X(x).toFixed(1)+' '+Y(f(x)).toFixed(1)}
+  s+=`<path class="s" d="${d}"/>`;
+  (o.pts||[]).forEach(([x,y,l])=>{s+=`<circle cx="${X(x).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="5" style="fill:var(--uga)"/>`;if(l)s+=T(X(x),Y(y)-12,l,1)});
+  (o.txt||[]).forEach(([x,y,t])=>{s+=T(X(x),Y(y),t)});
+  return V(`<rect x="0" y="0" width="320" height="230" fill="none"/>${s}`)}
+
+const ALG=[
+()=>{let x,y,a,b,c,d,e,f;for(let k=0;k<80;k++){x=ri(-6,9);y=ri(-6,9);a=ri(1,6)*ch([1,-1]);b=ri(1,6)*ch([1,-1]);d=ri(1,6)*ch([1,-1]);e=ri(1,6)*ch([1,-1]);if(a*e-b*d!==0&&x+y!==0&&a!==b&&d!==e)break}
+ c=a*x+b*y;f=d*x+e*y;
+ return{t:'System of equations',p:'Solve the system of equations. What is <i>x</i> + <i>y</i>?',a:x+y,dp:0,
+  h:'Use elimination: multiply one or both equations so the x (or y) terms cancel when you add them. Solve for one variable, plug it back in to get the other, then add them.',
+  fig:EQ([`${poly([[a,'x'],[b,'y']])} = ${c}`,`${poly([[d,'x'],[e,'y']])} = ${f}`])}},
+()=>{const a=ch([1,2,3]);let r1,r2;do{r1=ri(-9,9);r2=ri(-9,9)}while(r1===r2);
+ return{t:'Quadratic equation',p:'Solve the equation. What is the larger solution for <i>x</i>?',a:Math.max(r1,r2),dp:0,
+  h:'Factor out any common number first, then find two numbers that multiply to the constant and add to the middle coefficient. If factoring is hard, use the quadratic formula: x = (−b ± √(b² − 4ac)) ÷ 2a.',
+  fig:EQ([`${poly([[a,'x'+SUP(2)],[-a*(r1+r2),'x'],[a*r1*r2,'']])} = 0`])}},
+()=>{const[b,k]=ch([[2,2],[2,3],[3,2]]);const x=ri(2,9),q=ri(1,4),p=(k-1)*x-k*q;
+ return{t:'Exponential equation',p:'Solve for <i>x</i>.',a:x,dp:0,
+  h:`Rewrite ${b**k} as a power of ${b}: ${b**k} = ${b}${SUP(k)}. With the same base on both sides, set the exponents equal and solve: x ${p<0?'−':'+'} ${Math.abs(p)} = ${k}(x − ${q}).`.replace(' + 0',''),
+  fig:EQ([`${b}${SUP(lin(1,p))} = ${b**k}${SUP(lin(1,-q))}`])}},
+()=>{const[b,x,d,n]=ch([[2,8,6,4],[2,4,2,3],[2,8,4,5],[2,16,12,6],[2,16,8,7],[3,9,6,3],[3,9,8,2],[2,32,28,7],[5,25,24,2]]);
+ return{t:'Logarithm equation',p:'Solve for <i>x</i>.',a:x,dp:0,
+  h:`Combine the logs: log(a) + log(b) = log(ab). Then rewrite as an exponent: x(x − ${d}) = ${b}${SUP(n)}. Solve the quadratic and throw out any answer that makes a log of a negative number.`,
+  fig:EQ([`log${'<sub>'+b+'</sub>'}(x) + log${'<sub>'+b+'</sub>'}(x − ${d}) = ${n}`])}},
+()=>{const a1=ri(-10,15),d=ri(2,7)*ch([1,1,-1]),m=ri(2,5),n=m+ri(4,9),N=ch([15,20,25,30]);const am=a1+(m-1)*d,an=a1+(n-1)*d;
+ return{t:'Arithmetic sequence',p:`In an arithmetic sequence, term ${m} is ${am} and term ${n} is ${an}. What is the sum of the first ${N} terms?`,a:N/2*(2*a1+(N-1)*d),dp:0,
+  h:`The common difference is (${an} − ${am}) ÷ (${n} − ${m}). Work back to find the first term, then use S = n ÷ 2 × (2a₁ + (n − 1)d).`,
+  fig:EQ([`a${'<sub>'+m+'</sub>'} = ${am}`,`a${'<sub>'+n+'</sub>'} = ${an}`,`S${'<sub>'+N+'</sub>'} = ?`])}},
+()=>{const a=ch([2,3,4,5]),b=ri(-9,9),c=ri(1,20),t=ri(-4,6),k=a*t+b;
+ return{t:'Inverse functions',p:`Find g(f<sup>−1</sup>(${k})).`,a:t*t-c,dp:0,
+  h:`f⁻¹(${k}) is the x that makes f(x) = ${k}. Solve ${lin(a,b)} = ${k} for x, then plug that x into g.`,
+  fig:EQ([`f(x) = ${lin(a,b)}`,`g(x) = ${poly([[1,'x'+SUP(2)],[-c,'']])}`])}},
+()=>{const v=ch([32,48,64,80,96]),h0=ch([0,4,6,10,12,20]);const top=h0+v*v/64,T2=(v+Math.sqrt(v*v+64*h0))/32;
+ return{t:'Maximum height',p:`A ball's height in feet after <i>t</i> seconds is h(t) = −16t<sup>2</sup> + ${v}t${h0?' + '+h0:''}. What is the ball's maximum height, in feet?`,a:top,dp:0,
+  h:'A parabola that opens down peaks at its vertex, t = −b ÷ (2a). Find that time, then plug it back into h(t).',
+  fig:P(t=>-16*t*t+v*t+h0,[0,T2*1.05],[0,top*1.15],{txt:[[T2*0.9,top*0.12,'t']]})}},
+];
+
+const CAL=[
+()=>{const a=ri(1,3)*ch([1,-1]),b=ri(-5,5),c=ri(-8,8),d=ri(-9,9),k=ri(-3,3);
+ return{t:'Derivative at a point',p:`Find f′(${k}).`,a:3*a*k*k+2*b*k+c,dp:0,
+  h:'Use the power rule on each term: the derivative of axⁿ is n·a·xⁿ⁻¹, and a constant becomes 0. Then plug in the x value.',
+  fig:EQ([`f(x) = ${poly([[a,'x'+SUP(3)],[b,'x'+SUP(2)],[c,'x'],[d,'']])}`])}},
+()=>{const k=ri(1,3),q=ri(-10,20),f=x=>x**3-3*k*k*x+q;
+ return{t:'Local minimum',p:`What is the local minimum value of f(x) = ${poly([[1,'x'+SUP(3)],[-3*k*k,'x'],[q,'']])}?`,a:q-2*k**3,dp:0,
+  h:"Set f′(x) = 3x² − "+(3*k*k)+" equal to 0 to find the critical points. The local minimum is at the positive one (f′ changes from − to + there). Plug it into f(x).",
+  fig:P(f,[-2.2*k,2.2*k],[q-3.5*k**3,q+3.5*k**3],{pts:[[k,f(k),'min']]})}},
+()=>{const c=ch([3,6]),d=ch([2,4]),e=ri(0,5),a=ri(0,2),b=a+ri(1,3);const F=x=>c/3*x**3+d/2*x*x+e*x,f=x=>c*x*x+d*x+e;
+ return{t:'Definite integral',p:`Evaluate the integral of ${poly([[c,'x'+SUP(2)],[d,'x'],[e,'']])} from x = ${a} to x = ${b}.`,a:F(b)-F(a),dp:0,
+  h:'Find the antiderivative by raising each power by one and dividing by the new power: xⁿ becomes xⁿ⁺¹ ÷ (n + 1). Then compute F(upper) − F(lower).',
+  fig:P(f,[a-0.6,b+0.6],[0,f(b+0.6)*1.08],{shade:[a,b]})}},
+()=>{let r,s;do{r=ri(-5,6);s=ri(-5,6)}while(r===s);
+ return{t:'Limit',p:`Find the limit as x approaches ${r}.`,a:r-s,dp:0,
+  h:`Plugging in x = ${r} gives 0 ÷ 0, so factor the top: it has (x ${r<0?'+':'−'} ${Math.abs(r)}) as a factor. Cancel it with the bottom, then plug in x = ${r}.`,
+  fig:EQ([`lim<sub>x→${r}</sub> ${FR(poly([[1,'x'+SUP(2)],[-(r+s),'x'],[r*s,'']]),lin(1,-r))}`])}},
+()=>{const n=ch([2,3,4]),a=ch([2,3]),u=ch([-3,-2,-1,1,2,3]),k=ri(-2,3),b=u-a*k;
+ return{t:'Chain rule',p:`Find f′(${k}).`,a:n*a*u**(n-1),dp:0,
+  h:'Chain rule: the derivative of (inside)ⁿ is n·(inside)ⁿ⁻¹ times the derivative of the inside. Here the inside is a straight line, so its derivative is just its slope.',
+  fig:EQ([`f(x) = (${lin(a,b)})${SUP(n)}`])}},
+()=>{const r=ch([2,3,4,5,6]),f=x=>r*x-x*x;
+ return{t:'Area under a curve',p:`Find the area of the region between y = ${r}x − x<sup>2</sup> and the x-axis. Round to the nearest tenth.`,a:r**3/6,dp:1,
+  h:`First find where the curve crosses the x-axis by solving ${r}x − x² = 0. Then integrate from the left crossing to the right one: the antiderivative is ${r}x²/2 − x³/3.`,
+  fig:P(f,[-0.8,r+0.8],[-r*r*0.12,r*r/4*1.2],{shade:[0,r]})}},
+];
+
+const ALL=[...GEN.map(f=>()=>({...f(),s:'Geometry'})),...ALG.map(f=>()=>({...f(),s:'Algebra'})),...CAL.map(f=>()=>({...f(),s:'Calculus'}))];
+const G=ALL[order(ALL.length,4242+Math.floor(day/ALL.length)*31)[day%ALL.length]]();
 const fmt=v=>Number.isInteger(Math.round(v*1e6)/1e6)?String(Math.round(v)):(+v).toFixed(G.dp||1);
-$('geo-t').textContent=G.t;$('geo-p').innerHTML=G.p;$('geo-f').innerHTML=G.svg+'<p class="nts">Not drawn to scale</p>';
+$('geo-t').textContent=G.s+' · '+G.t;$('geo-p').innerHTML=G.p;const FIG=G.svg||G.fig;$('geo-f').innerHTML=FIG+(G.svg?'<p class="nts">Not drawn to scale</p>':FIG.startsWith('<svg')?'<p class="nts">Graph is a sketch, not to scale</p>':'');
 const MAXG=5,tol=G.dp?0.051:0.01;
 const geoDone=()=>st.geo.some(v=>Math.abs(v-G.a)<=tol)?'win':st.geo.length>=MAXG?'lose':'';
 function renderGeo(){
@@ -769,7 +851,7 @@ function shareText(){
   const sq=k=>r[k]==='win'?`${n[k]}/${mx[k]}`:`X/${mx[k]}`;
   const bar=k=>(st[k]).map((g,i)=>i===n[k]-1&&r[k]==='win'?'🟩':g==='skip'?'⬛':'🟥').join('');
   const u=site();
-  const ic={song:'🎵',geo:'📐',game:'🎲'};
+  const ic={song:'🎵',geo:'🧮',game:'🎲'};
   return `ME AND MIKEDLE ${DEV?'practice '+num:'No. '+num}${st.hard?' (Hard mode)':''}\n`+ROUNDS().map(k=>`${ic[k]} ${sq(k)} ${bar(k)}`).join('\n')+(u?'\n'+u:'');
 }
 let tick=0;
@@ -779,7 +861,7 @@ function openRes(){
   $('res-h').textContent=wins===tot?'Clean sweep!':wins===0?'Tough day':tot===3&&wins===2?'Nice work!':`One for ${tot===3?'three':'two'}`;
   $('res-sub').textContent=`ME AND MIKEDLE ${DEV?'practice '+num:'No. '+num}${st.hard?' · Hard mode':''} · ${today.toLocaleDateString(undefined,{month:'long',day:'numeric'})}`;
   const row=(k,label,ans)=>`<div class="rr"><b>${label}</b><span class="v ${r[k]==='win'?'w':'l'}">${r[k]==='win'?n[k]+'/'+mx[k]:'X'}</span><span>${ans}</span></div>`;
-  $('res-rows').innerHTML=row('song','Mike Classic',`<strong>${esc(SONG.t)}</strong> by ${esc(SONG.a)}`)+(geoOn?row('geo','Geometry · '+esc(G.t),`Answer: <strong>${esc(fmt(G.a))}</strong>`):'')+row('game','Board game',`<strong>${esc(GAME.n)}</strong> (${GAME.y})`);
+  $('res-rows').innerHTML=row('song','Mike Classic',`<strong>${esc(SONG.t)}</strong> by ${esc(SONG.a)}`)+(geoOn?row('geo','Math · '+esc(G.t),`Answer: <strong>${esc(fmt(G.a))}</strong>`):'')+row('game','Board game',`<strong>${esc(GAME.n)}</strong> (${GAME.y})`);
   $('res-t').textContent=shareText();
   $('res-share').hidden=!navigator.share;
   $('res').hidden=false;$('res-x').focus();
